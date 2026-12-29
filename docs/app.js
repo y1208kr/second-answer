@@ -2,39 +2,9 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const norm = (s) => s.toLowerCase().replace(/\([^)]*\)/g, "").replace(/[\s·.,'"’“”\-_/&]/g, "");
+  const day = (w) => { const [, m, d] = w.split("-"); return `${+m}월 ${+d}일 주`; };
   const box = $("#data");
-  const pick = $("#pick");
-  if (pick) { // 첫 화면
-    $("#start").addEventListener("submit", (e) => {
-      e.preventDefault();
-      sessionStorage.setItem("answer", $("#answer").value);
-      location.href = `${pick.value}/#run`;
-    });
-    $("#sample").addEventListener("click", () => {
-      sessionStorage.setItem("answer", "\u0000sample");
-      location.href = `${pick.value}/#run`;
-    });
-    // 붙여 넣은 답에 든 이름으로 가장 가까운 질문을 골라 준다
-    let index = null, wait = 0;
-    $("#answer").addEventListener("input", (e) => {
-      clearTimeout(wait);
-      wait = setTimeout(async () => {
-        const t = norm(e.target.value), note = $("#guess");
-        note.textContent = "";
-        if (t.length < 4) return;
-        try { index = index || (await (await fetch("names.json")).json()); } catch { return; }
-        let best = "", top = 1;
-        for (const [q, ns] of Object.entries(index)) {
-          const n = ns.filter((k) => t.includes(k)).length;
-          if (n > top) { top = n; best = q; }
-        }
-        if (!best) return;
-        pick.value = `q/${best}`;
-        note.textContent = `받은 답에 나온 이름을 보고 질문을 골랐습니다. 다른 질문이었다면 바꿔 주세요.`;
-      }, 300);
-    });
-    return;
-  }
+  if ($("#start")) return home();
   if (!box) return;
   let D = JSON.parse(box.textContent);
   const ENTITY = "https://www.genrank.com/ko-kr/e/";
@@ -45,7 +15,6 @@
     for (let i = 0; i < n; i += 5) h += `<svg viewBox="0 0 24 24" aria-hidden="true">${S.slice(0, Math.min(5, n - i)).map((d) => `<path d="${d}"/>`).join("")}</svg>`;
     return h;
   };
-  const day = (w) => { const [, m, d] = w.split("-"); return `${+m}월 ${+d}일 주`; };
   const pool = () => D.answers.filter((a) => a !== (mine && mine.self));
   const counts = () => { const c = {}; pool().forEach((a) => new Set(a.n).forEach((i) => (c[i] = (c[i] || 0) + 1))); return c; };
 
@@ -89,6 +58,11 @@
     const best = mine.found.slice().sort((a, b) => (c[b] || 0) - (c[a] || 0))[0];
     draw(c, true);
     now.textContent = "";
+    if (window.Check && D.reg) list.querySelectorAll("li").forEach((li) => {
+      const n = li.querySelector(".name").textContent;
+      if (!Match.isPlace(n)) return;
+      li.insertAdjacentHTML("beforeend", '<div class="reg"></div>'); Check.fill(li, n);
+    });
     say.innerHTML = keep.length
       ? `추천받은 이름 ${all}개 중 <em>${keep.length}개</em>가 다른 답 절반 이상에도 나왔습니다.`
       : best !== undefined && c[best]
@@ -187,4 +161,59 @@
       const t = sessionStorage.getItem("answer");
       if (t !== null && location.hash === "#run") { sessionStorage.removeItem("answer"); if (t !== "\u0000sample") $("#answer").value = t; run(t); }
     });
+
+  /* 첫 화면: 정부 자료에서 찾기 */
+  function home() {
+    const C = window.Check, area = $("#answer"), list = $("#found"), say = $("#say"), also = $("#also");
+    let index = null;
+    const names = async () => (index = index || (await fetch("names.json").then((r) => (r.ok ? r.json() : Promise.reject()))));
+    async function go(text) {
+      $("#example").hidden = true; $("#out").hidden = false;
+      say.textContent = "추천받은 이름을 찾고 있습니다."; list.innerHTML = also.innerHTML = "";
+      let idx = { q: {} };
+      try { idx = await names(); } catch { /* 이름 목록이 없어도 정부 자료는 찾는다 */ }
+      const known = [...new Set(Object.values(idx.q).flatMap(([, l]) => l.map((x) => x[0])))];
+      const got = C.names(text, known);
+      if (!got.length) {
+        say.textContent = "붙여 넣은 글에서 병원이나 요양원 이름을 찾지 못했습니다.";
+        also.innerHTML = '<p>이름만 한 줄에 하나씩 적어 보세요. 노무사나 이사 업체처럼 다른 분야라면 <a href="c/">분야별로 보기</a>에서 확인할 수 있습니다.</p>';
+        $("#out").scrollIntoView({ block: "start" });
+        return;
+      }
+      list.innerHTML = got.map((n) => `<li><div class="name">${C.esc(n)}</div><div class="reg"></div></li>`).join("");
+      $("#out").scrollIntoView({ block: "start" });
+      const r = await Promise.all([...list.children].map((li, i) => C.fill(li, got[i])));
+      const ok = r.filter((f) => f && f.how !== "none"), many = ok.filter((f) => f.hit.length > 1).length;
+      say.innerHTML = r.some((f) => !f) ? "정부 자료를 다 불러오지 못했습니다. 아래에서 다시 불러와 주세요."
+        : `추천받은 ${got.length}곳 중 <em>${ok.length}곳</em>을 정부 자료에서 찾았습니다.${many ? ` ${many}곳은 같은 이름이 여러 군데 있습니다.` : ""}`;
+      let best = "", top = 0; // 이 답과 가장 가까운 질문
+      for (const [q, [, l]] of Object.entries(idx.q)) { const n = l.filter((x) => got.includes(x[0])).length; if (n > top) { top = n; best = q; } }
+      if (best) {
+        also.innerHTML = `<h3>AI가 다시 물어도 같은 곳을 말할까요?</h3><p>&ldquo;${C.esc(idx.q[best][0])}&rdquo;라는 질문에 여러 AI가 4주 동안 낸 답과 견주어 볼 수 있습니다.</p><p><a href="q/${best}/#run" id="more">추천받은 이름이 몇 번 나왔는지 보기</a></p>`;
+        $("#more").addEventListener("click", () => sessionStorage.setItem("answer", text));
+      }
+    }
+    $("#start").addEventListener("submit", (e) => { e.preventDefault(); go(area.value); });
+    $("#sample").addEventListener("click", () => { area.value = $("#sampletext").textContent; go(area.value); });
+    const draw = async () => {
+      const l = C.saved(), sec = $("#saved");
+      sec.hidden = !l.length;
+      if (!l.length) return;
+      let idx = null;
+      try { idx = await names(); } catch { /* 아래에서 알린다 */ }
+      const now = (n) => { let a = 0; Object.values(idx.q).forEach(([, x]) => x.forEach((y) => { if (y[0] === n) a += y[1]; })); return a; };
+      $("#savedlist").innerHTML = l.map((s, i) => {
+        const n = idx ? now(s.name) : null;
+        return `<li><div class="name">${C.esc(s.r[1])}</div><div class="reg"><p class="addr">${C.esc(s.r[3])}</p><dl>${C.lines(s.r).map(([k, v]) => `<div><dt>${C.esc(k)}</dt><dd>${C.esc(v)}</dd></div>`).join("")}<div><dt>이번 주 AI의 답</dt><dd>${n === null ? "불러오지 못했습니다" : n ? `${day(idx.week)}에 나온 답 ${n}개가 이 이름을 말했습니다` : `${day(idx.week)}에 나온 답에는 이 이름이 없습니다`}</dd></div></dl><div class="acts">${C.tel(s.r) ? `<a class="call" href="tel:${C.tel(s.r).replace(/[^\d]/g, "")}">${C.esc(C.tel(s.r))} 전화하기</a>` : ""}<button type="button" class="alt" data-i="${i}">목록에서 빼기</button></div></div></li>`;
+      }).join("");
+    };
+    $("#savedlist").addEventListener("click", (e) => { const i = e.target.dataset.i; if (i !== undefined) { const l = C.saved(); l.splice(+i, 1); C.store(l); draw(); } });
+    $("#share").addEventListener("click", async (e) => {
+      const t = C.saved().map((s) => `${s.r[1]}\n${s.r[3]}${C.tel(s.r) ? `\n${s.r[4]}` : ""}\n${C.lines(s.r).map(([k, v]) => `${k}: ${v}`).join("\n")}`).join("\n\n") + `\n\n출처 건강보험심사평가원, 국민건강보험공단 공공데이터\n${location.href.split("#")[0]}`;
+      try { await navigator.clipboard.writeText(t); e.target.textContent = "복사했습니다"; } catch { e.target.textContent = "복사하지 못했습니다"; }
+      setTimeout(() => (e.target.textContent = "가족에게 보낼 글로 복사하기"), 2500);
+    });
+    document.addEventListener("saved", draw);
+    draw();
+  }
 })();

@@ -57,3 +57,31 @@ details{margin-top:14px}summary{cursor:pointer;padding:10px 0;font-weight:600}
 [hidden]{display:none!important}
 @media(min-width:700px){.tally li{grid-template-columns:minmax(0,15em) 1fr auto}.marks{grid-column:auto;order:0}.top{padding-bottom:64px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* 정부 자료 */
+.reg{order:4;grid-column:1/-1;margin-top:2px}
+.reg p{margin:0 0 6px}
+.reg .state{font-weight:600}
+.reg .state.many b,.verdict em{color:var(--seal)}
+.reg .state.none{color:var(--soft)}
+.reg .addr{font-size:16px}
+.reg dl{margin:6px 0 0;display:grid;gap:2px}
+.reg dl div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:12px;font-size:16px}
+.reg dt{color:var(--soft)}
+.reg dd{margin:0}
+.reg label{font-weight:500;margin:8px 0 12px}
+.reg select{margin-top:4px;font-size:16px;padding:11px 44px 11px 12px}
+.reg .acts{margin:8px 0 0;font-size:16px}
+.reg .acts a{display:inline-flex;align-items:center;min-height:44px}
+.call{font-weight:600}
+.reg .alt{font-size:16px;min-height:44px}
+.places{list-style:none;margin:14px 0 0;padding:0}
+.places>li{padding:20px 0;border-bottom:1px solid var(--line)}
+.places>li:first-child{border-top:1px solid var(--ink)}
+.places .name{font-size:22px;margin-bottom:4px}
+.first h1{font-size:clamp(29px,7.4vw,46px);margin-bottom:12px}
+.first+*{margin-top:0}
+.first textarea{min-height:128px}
+.same{list-style:none;margin:14px 0 0;padding:0}
+.same li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.same .name{font-size:19px}.same b{font:700 24px "Hahmlet",serif;color:var(--seal);white-space:nowrap}
+@media(max-width:699px){.top{padding-bottom:26px}}

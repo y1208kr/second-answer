@@ -16,6 +16,35 @@ STROKES = ["M3 4H21", "M12 4V20", "M12 11H19", "M6 10V20", "M2 20H22"]
 cfg = json.load(open(f"{SRC}/questions.json"))
 OFFICIAL = json.load(open(f"{HERE}/official.json"))
 API, ANON = cfg["api"], cfg["anon"]
+MATCH = json.load(open(f"{HERE}/match.json"))  # build/stats.js가 만든 정부 자료 대조 결과
+META = json.load(open(f"{HERE}/../site/r/meta.json"))
+REG = set(MATCH["categories"])
+
+
+def reg_lines(r):  # site/check.js의 lines와 같다
+    ym = lambda t: f"{t[:4]}년 {int(t[5:7])}월"
+    if r[0] == "l":
+        return [(k, f"평가등급 {g} ({ym(d)} 평가)") for k, g, d in r[7]]
+    out = [("종류", r[2])] + ([("문 연 때", ym(r[5]))] if r[5] else [])
+    out.append(("전문의", ", ".join(f"{k} {n}명" for k, n in r[7]) or "자료에 적힌 전문의가 없습니다"))
+    if r[8]:
+        out.append(("전문병원 지정", ", ".join(r[8])))
+    if r[9]:
+        out.append(("이때도 진료", ", ".join(r[9])))
+    return out
+
+
+def reg_html(name):
+    m = MATCH["names"].get(name)
+    if not m:
+        return ""
+    if m["how"] == "none":
+        return '<div class="reg"><p class="state none">이 이름으로는 정부 자료에서 찾지 못했습니다.</p></div>'
+    if m["n"] > 1:
+        return f'<div class="reg"><p class="state many">같은 이름이 전국에 <b>{m["n"]}곳</b> 있습니다. 어느 곳인지 확인해야 합니다.</p></div>'
+    r = m["hit"][0]
+    dl = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in reg_lines(r))
+    return f'<div class="reg"><p class="state">정부 자료에 있는 곳입니다.</p><p class="addr">{e(r[3])}</p><dl>{dl}</dl></div>'
 
 
 def marks(n):
@@ -75,7 +104,7 @@ def pct(p):
     return round(100 * p[0] / p[1]) if p[1] else None
 
 
-def page(path, title, desc, body, og="home", ld=None, root=None):
+def page(path, title, desc, body, og="home", ld=None, check=False):
     depth = path.count("/")
     up = "../" * depth
     url = f"{BASE}/{path}"
@@ -110,8 +139,8 @@ def page(path, title, desc, body, og="home", ld=None, root=None):
 <main class="w">
 {body}
 </main>
-<footer class="w"><div class="src">출처 <a href="https://www.genrank.com/ko-kr">GenRank.com</a><br>AI의 답은 GenRank.com API로 받아 매주 새로 고칩니다.<br>자주 나왔다고 더 좋은 곳은 아닙니다. 어떤 업체와도 관계없이 만든 비영리 사이트입니다.</div></footer>
-<script src="{up}app.js?v={VER}" defer></script>
+<footer class="w"><div class="src">출처 <a href="https://www.genrank.com/ko-kr">GenRank.com</a><br>AI의 답은 GenRank.com API로 받아 매주 새로 고칩니다.<br>병원과 요양원 정보의 출처는 <a href="https://www.data.go.kr/data/15051059/fileData.do">건강보험심사평가원_전국 병의원 및 약국 현황</a>({META["hiraDate"]})과 <a href="https://www.data.go.kr/data/15104801/fileData.do">국민건강보험공단_장기요양기관 평가 결과</a>({META["ltcDate"]})입니다.<br>자주 나왔다고 더 좋은 곳은 아닙니다. 어떤 업체와도 관계없이 만든 비영리 사이트입니다.</div></footer>
+{'<script src="%smatch.js?v=%s" defer></script><script src="%scheck.js?v=%s" defer></script>' % (up, VER, up, VER) if check else ''}<script src="{up}app.js?v={VER}" defer></script>
 </body>
 </html>
 """
@@ -133,7 +162,7 @@ def official(cat):
 
 PAGES = []
 # 고친 화면 파일을 브라우저가 바로 다시 받도록 내용으로 만든 값을 주소에 붙인다
-VER = hashlib.sha1(b"".join(open(f"{HERE}/../site/{n}", "rb").read() for n in ("app.js", "app.css"))).hexdigest()[:8]
+VER = hashlib.sha1(b"".join(open(f"{HERE}/../site/{n}", "rb").read() for n in ("app.js", "app.css", "check.js", "match.js"))).hexdigest()[:8]
 shutil.rmtree(OUT, ignore_errors=True)
 shutil.copytree(f"{HERE}/../site", OUT)
 cats = cfg["categories"]  # key, name, group, questions[]
@@ -165,7 +194,7 @@ for s, q in Q.items():
     for i, n in top[:14]:
         sl, nm = q["names"][i]
         more = f'<div class="next"><a href="../../b/{quote(bslug[sl])}/">다른 질문에서는 몇 번 나왔는지 보기</a></div>' if sl in bpage else ""
-        rows += f'<li><div class="name">{ent(sl, nm)}</div><div class="marks">{marks(n)}</div><div class="cnt">답 {T}개 중 {n}개</div>{more}</li>'
+        rows += f'<li><div class="name">{ent(sl, nm)}</div><div class="marks">{marks(n)}</div><div class="cnt">답 {T}개 중 {n}개</div>{more}{reg_html(nm) if c["key"] in REG else ""}</li>'
     log = ""
     for a in reversed(q["answers"]):
         ns = ", ".join(e(q["names"][i][1]) for i in a["n"]) or "추천한 이름이 없습니다."
@@ -179,7 +208,7 @@ for s, q in Q.items():
     src = "".join(f'<li><a href="{e(u)}" rel="nofollow noopener">{e(url[u][0])}</a><small>{e(url[u][1])}</small></li>' for u, _ in dom.most_common(5) if urlparse(u).scheme in ("http", "https"))
     p = pct(q["pair"])
     others = "".join(f'<li><a href="../{o}/">{e(Q[o]["text"])}</a></li>' for o in c["questions"] if o != s)
-    data = {k: q[k] for k in ("slug", "text", "weeks", "names", "answers", "models", "cites")} | {"api": API, "anon": ANON}
+    data = {k: q[k] for k in ("slug", "text", "weeks", "names", "answers", "models", "cites")} | {"api": API, "anon": ANON, "reg": c["key"] in REG}
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     body = f"""<p class="fine"><a href="../../c/{c['key']}/">{e(c['name'])}</a></p>
 <h1>{e(q['text'])}</h1>
@@ -203,7 +232,7 @@ for s, q in Q.items():
 <script type="application/json" id="data">{js}</script>"""
     page(f"q/{s}/", f"{q['text']} AI에게 다시 물어본 결과 | 두 번째 대답",
          f"AI가 4주 동안 낸 답 {T}개에 이름 {len(q['names'])}개가 나왔습니다. 가장 자주 나온 이름은 {first[1]}({top[0][1]}번)입니다. 내가 추천받은 이름도 또 나오는지 확인해 보세요.",
-         body, og=f"q-{s}", ld={"@context": "https://schema.org", "@type": "WebPage", "name": q["text"], "url": f"{BASE}/q/{s}/", "inLanguage": "ko", "dateModified": q["weeks"][0], "isBasedOn": f"{GR}/q/{s}"})
+         body, og=f"q-{s}", check=c["key"] in REG, ld={"@context": "https://schema.org", "@type": "WebPage", "name": q["text"], "url": f"{BASE}/q/{s}/", "inLanguage": "ko", "dateModified": q["weeks"][0], "isBasedOn": f"{GR}/q/{s}"})
 
 # 분야 페이지
 for c in cats:
@@ -238,7 +267,7 @@ for (s, n), v in brands.items():
     q0 = v[0][1]
     body = f"""<p class="fine"><a href="../../c/{q0['category']}/">{e(CN[q0['category']]['name'])}</a></p><h1>AI는 {e(n)}{'을' if has_final(n) else '를'} 몇 번이나 말했을까요?</h1>
 <p class="lead">질문 {len(v)}개에 AI가 낸 답 {al}개 가운데 {tot}개에 이 이름이 나왔습니다.</p><p class="fine">{day(latest)} 주까지 4주 동안 나온 답을 세었습니다.</p>
-<ul class="tally">{li}</ul>
+<ul class="tally">{li}</ul>{('<section><h2>정부 자료에서 찾은 정보</h2>' + reg_html(n) + '</section>') if n in MATCH["names"] else ''}
 <section><h2>계약하기 전에 확인할 곳</h2>{official(q0['category']) or '<p>이 분야는 업체를 조회할 수 있는 공식 사이트를 찾지 못했습니다.</p>'}<p style="margin-top:18px"><a href="{GR}/e/{quote(s, safe='')}">GenRank.com에서 {e(n)} 보기</a></p></section>"""
     page(f"b/{bslug[s]}/", f"{n}, AI가 말한 횟수 | 두 번째 대답", f"{n}{'은' if has_final(n) else '는'} AI가 낸 답 {al}개 가운데 {tot}개에 나왔습니다. 어떤 질문에서 몇 번 나왔는지 볼 수 있습니다.", body, og=f"c-{q0['category']}")
 
@@ -250,18 +279,42 @@ once = sum(sum(1 for n in q["count"].values() if n == 1) for q in Q.values())
 names = sum(len(q["names"]) for q in Q.values())
 answers = sum(len(q["answers"]) for q in Q.values())
 none = sum(1 for q in Q.values() for a in q["answers"] if not a["n"])
-fmt = lambda cs: "".join(f'<li><a href="../c/{c["key"]}/">{e(c["name"])}</a><small>이름 {c["pair"][1]}개 중 {c["pair"][0]}개가 일주일 뒤에도 나왔습니다 ({pct(c["pair"])}%)</small></li>' for c in cs)
+fmt = lambda cs: "".join(f'<li><a href="../../c/{c["key"]}/">{e(c["name"])}</a><small>이름 {c["pair"][1]}개 중 {c["pair"][0]}개가 일주일 뒤에도 나왔습니다 ({pct(c["pair"])}%)</small></li>' for c in cs)
 ONE = round(100 * once / names)
-body = f"""<h1>AI가 말한 이름의 {ONE}%⁠는 한 번만 나왔습니다</h1>
+FIND_AI = f"""<h1>AI가 말한 이름의 {ONE}%⁠는 한 번만 나왔습니다</h1>
 <p class="lead">질문 {len(Q)}개에 AI가 4주 동안 낸 답 {answers:,}개를 모두 세어 봤습니다. 질문마다 나온 이름을 더하면 {names:,}개입니다. 그 절반이 넘는 {once:,}개는 한 번 나온 뒤로 다시 나오지 않았습니다.</p>
 <p>같은 AI에게 일주일 뒤에 똑같이 물었을 때 또 나온 이름은 {pct(allp)}%였습니다. 나머지는 빠지거나 다른 이름으로 바뀌었습니다.</p>
 <section><h2>답이 가장 많이 바뀐 분야</h2><p>이런 분야에서 AI의 추천을 한 번만 받고 정했다면, 다른 날에는 다른 곳을 추천받았을 수 있습니다.</p><ul class="qs">{fmt(low)}</ul></section>
 <section><h2>답이 잘 바뀌지 않은 분야</h2><p>이런 분야에서는 일주일 뒤에도 같은 이름이 많이 나왔습니다. 그래도 나에게 맞는 곳인지는 따로 따져 봐야 합니다.</p><ul class="qs">{fmt(high)}</ul></section>
 <section><h2>이름이 없는 답</h2><p>답 {answers:,}개 중 {none:,}개에는 추천한 이름이 하나도 없었습니다.</p></section>
 <p class="fine">분야 {len(cats)}개의 질문을 {day(latest)} 주까지 4주 동안 물어본 결과입니다.</p>"""
-page("findings/", f"AI 추천의 {ONE}%는 한 번만 나왔습니다 | 두 번째 대답", f"AI의 답 {answers:,}개를 세어 보니 한 번만 나온 이름이 {ONE}%였습니다. 답이 가장 많이 바뀐 분야와 잘 바뀌지 않은 분야도 볼 수 있습니다.", body, og="findings")
+places = MATCH["names"]
+same = {n: m for n, m in places.items() if m["how"] == "same"}
+many = {n: m for n, m in same.items() if m["n"] > 1}
+found = sum(1 for m in places.values() if m["how"] != "none")
+MANY = round(100 * len(many) / len(same))
+top_same = sorted(many.items(), key=lambda t: -t[1]["n"])
+orth = [places[r[0]] for r in MATCH["categories"]["services-health-orthodontics"]["rows"] if r[2] != "none"]
+orth = [m["hit"][0] for m in orth if m["n"] == 1 and m["hit"][0][0] == "h"]
+orth_yes = sum(1 for r in orth if any("교정" in t[0] for t in r[7]))
+body = FIND_AI
+page("findings/ai/", f"AI 추천의 {ONE}%는 한 번만 나왔습니다 | 두 번째 대답", f"AI의 답 {answers:,}개를 세어 보니 한 번만 나온 이름이 {ONE}%였습니다. 답이 가장 많이 바뀐 분야와 잘 바뀌지 않은 분야도 볼 수 있습니다.", body, og="findings")
 
-body = f"""<h1>이렇게 셉니다</h1>
+sl = lambda l: "".join(f'<li><span class="name">{e(re.sub(r" *[(].*[)]", "", n))}</span><b>{m["n"]}곳</b></li>' for n, m in l)
+body = f"""<h1>AI가 말한 병원 이름 다섯 개 중 하나는 여러 병원이 함께 쓰는 이름입니다</h1>
+<p class="lead">AI가 4주 동안 말한 병원, 치과, 요양원 이름 {len(places):,}개를 정부 자료에서 찾아봤습니다. 이름이 바로 맞은 {len(same)}개 가운데 {len(many)}개({MANY}%)는 같은 이름을 쓰는 곳이 두 군데 이상이었습니다.</p>
+<p>AI가 이름만 말했다면 어느 지역의 어느 곳을 추천한 것인지 알 수 없습니다. 주소를 확인하지 않고 전화하면 전혀 다른 곳에 연락할 수도 있습니다.</p>
+<section><h2>같은 이름이 가장 많았던 곳</h2><ul class="same">{sl(top_same[:12])}</ul></section>
+<section><h2>교정 치과로 추천받은 곳에 교정 전문의가 있을까요?</h2><p>AI가 치아교정 질문에 말한 치과 가운데 정부 자료에서 한 곳으로 확인된 곳은 {len(orth)}곳입니다. 그중 정부 자료에 치과교정과 전문의가 적힌 곳은 {orth_yes}곳이었습니다. 나머지 {len(orth) - orth_yes}곳에는 적혀 있지 않았습니다.</p><p>전문의가 없어도 교정 진료를 할 수 있으니 나쁜 곳이라는 뜻은 아닙니다. 전문의에게 받고 싶다면 예약하기 전에 물어보세요.</p></section>
+<section><h2>찾지 못한 이름</h2><p>{len(places):,}개 중 {len(places) - found}개는 정부 자료에서 찾지 못했습니다. 정식 이름과 다른 줄임말이거나, 자료가 나온 뒤에 문을 연 곳일 수 있습니다. AI가 없는 곳을 말했다고 볼 근거는 아닙니다.</p></section>
+<section><h2>AI의 답은 얼마나 자주 바뀔까요?</h2><p>질문 {len(Q)}개에서 나온 이름의 {ONE}%는 4주 동안 한 번만 나왔습니다. <a href="ai/">분야별로 보기</a></p></section>
+<p class="fine">AI의 답은 GenRank.com에서 받은 {day(latest)} 주까지의 4주 치입니다. 병원 자료는 건강보험심사평가원의 {META["hiraDate"]} 자료, 요양원 자료는 국민건강보험공단의 {META["ltcDate"]} 자료입니다.</p>"""
+page("findings/", f"AI가 말한 병원 이름의 {MANY}%는 같은 이름이 여러 곳 | 두 번째 대답", f"AI가 말한 병원과 요양원 이름 {len(places):,}개를 정부 자료와 맞춰 봤습니다. 이름이 바로 맞은 {len(same)}개 중 {len(many)}개는 같은 이름이 두 곳 이상이었습니다.", body, og="findings")
+
+body = f"""<h1>이렇게 찾고 셉니다</h1>
+<h3>정부 자료에서 찾는 방법</h3><p>붙여 넣은 글에서 병원, 치과, 요양원 이름을 뽑아 정부가 공개한 {META["hira"]:,}개 의료기관과 {META["ltc"]:,}개 장기요양기관의 이름과 맞춰 봅니다. 띄어쓰기와 괄호는 무시하고, 치과와 치과의원처럼 끝말만 다른 이름은 같은 것으로 봅니다. 지점 이름이나 지역 이름이 붙어 있으면 떼고 다시 찾습니다.</p>
+<h3>찾은 정보의 한계</h3><p>의료기관은 {META["hiraDate"]}, 장기요양기관은 {META["ltcDate"]}에 나온 자료입니다. 그 뒤에 옮기거나 문을 닫은 곳은 다를 수 있으니 전화로 확인하세요. 산후조리원, 동물병원, 심리상담센터는 이 자료에 없습니다. 이름이 같다고 AI가 말한 바로 그곳이라고 단정할 수는 없습니다.</p>
+<h2 style="margin-top:44px">다시 나온 횟수를 세는 방법</h2>
 <p class="lead">GenRank.com은 매주 여러 AI에게 같은 질문을 하고 그 답을 공개합니다. 두 번째 대답은 최근 4주 동안 나온 답을 받아, 이름마다 답 몇 개에 나왔는지 셉니다.</p>
 <h3>받은 답에서 이름을 찾는 방법</h3><p>붙여 넣은 글에서 띄어쓰기와 괄호를 지우고, 4주 동안 나온 이름이 들어 있는지 찾습니다. 번호나 글머리표가 있는 줄에서 처음 보는 이름이 나오면 0번으로 표시합니다. 계산은 모두 지금 쓰는 브라우저에서 하고, 글은 서버로 보내지 않습니다.</p>
 <h3>일주일 뒤에 또 나온 비율</h3><p>같은 AI가 지난주에 낸 답과 이번 주에 낸 답을 비교해, 지난주 이름이 이번 주에도 얼마나 나왔는지 계산합니다. 그 사이에 AI의 모델이 바뀌었으면 비교하지 않습니다.</p>
@@ -272,23 +325,31 @@ body = f"""<h1>이렇게 셉니다</h1>
 page("about/", "세는 방법과 한계 | 두 번째 대답", "AI가 말한 이름을 어떻게 세는지, 이 숫자로 무엇을 알 수 없는지 설명합니다.", body)
 
 # 첫 화면
-opts = "".join(f'<optgroup label="{e(c["name"])}">' + "".join(f'<option value="q/{s}">{e(Q[s]["text"])}</option>' for s in c["questions"]) + "</optgroup>" for c in cats)
-nk = lambda n: re.sub(r"[\s·.,'\"’“”\-_/&]", "", re.sub(r"\([^)]*\)", "", n.lower()))
-json.dump({s: sorted({k for _, n in q["names"] if len(k := nk(n)) > 1}) for s, q in Q.items()}, open(f"{OUT}/names.json", "w"), ensure_ascii=False, separators=(",", ":"))
+wk = {}
+for s_, q in Q.items():
+    now = Counter(i for a in q["answers"] if a["w"] == latest for i in a["n"])
+    wk[s_] = [q["text"], [[n, now[i]] for i, (_, n) in enumerate(q["names"])]]
+json.dump({"week": latest, "q": wk}, open(f"{OUT}/names.json", "w"), ensure_ascii=False, separators=(",", ":"))
 ex = Q[cfg["example"]]
-exr = "".join(f'<li><div class="name">{ent(*ex["names"][i])}</div><div class="marks">{marks(n)}</div><div class="cnt">답 {len(ex["answers"])}개 중 {n}개</div></li>' for i, n in [ex["count"].most_common()[k] for k in (0, 1, 3, 7)] + [ex["count"].most_common()[-1]])
-body = f"""<h1>AI가 추천한 그곳, 다시 물어도 또 나올까요?</h1>
-<p class="lead">AI에게 산후조리원이나 요양원을 추천받으셨나요? 그 답을 아래에 붙여 넣으면, 추천받은 이름이 AI의 다른 답에도 몇 번 나왔는지 세어 드립니다.</p>
-<p>AI {len(ex['models'])}종이 비슷한 질문에 4주 동안 낸 답을 모아 두었습니다. 여러 답에 나왔다면 AI가 꾸준히 말하는 이름이고, 한 번도 나오지 않았다면 그날만 나온 이름일 수 있습니다.</p>
-<p>좋은 업체인지 판정하는 앱은 아닙니다. 그 점은 결과 아래에 안내하는 공식 사이트에서 직접 확인하세요.</p>
-<form id="start"><label for="pick">AI에게 한 질문</label><select id="pick">{opts}</select>
-<label for="answer">받은 답</label><textarea id="answer" placeholder="AI가 준 답을 그대로 붙여 넣으세요. 추천받은 이름만 한 줄에 하나씩 적어도 됩니다."></textarea><p class="fine" id="guess" role="status"></p>
-<div class="acts"><button class="go">또 나오는지 확인하기</button><button type="button" class="alt" id="sample">받은 답이 없다면 AI의 실제 답으로 해 보기</button></div>
-<p class="fine">붙여 넣은 글은 서버로 보내지 않습니다.</p></form>
-<section><h2>&ldquo;{e(ex['text'])}&rdquo;</h2><p>AI {len(ex['models'])}종에 이 질문을 4주 동안 했더니 이름이 {len(ex['names'])}개나 나왔습니다. 그중 다섯 개만 보면 이렇습니다.</p><ul class="tally">{exr}</ul>
-<p class="fine" style="margin-top:14px">이름이 한 번 나올 때마다 붉은 획을 하나씩 그었습니다. {day(ex['weeks'][0])} 주까지 나온 답입니다.</p><p><a href="q/{ex['slug']}/">이 질문에 나온 답 {len(ex['answers'])}개 모두 보기</a></p></section>
-<section><h2>다른 질문도 마찬가지였습니다</h2><p>질문 {len(Q)}개에서 나온 이름의 {ONE}%는 4주 동안 한 번만 나왔습니다. <a href="findings/">답이 가장 많이 바뀐 분야 보기</a></p></section>"""
-page("", "AI가 추천한 그곳, 다시 물어도 또 나올까요? | 두 번째 대답", "AI에게 받은 답을 붙여 넣으면, 추천받은 이름이 AI의 다른 답에도 몇 번 나왔는지 세어 드립니다. 계약하기 전에 확인해 보세요.", body,
+exa = next(a for a in reversed(ex["answers"]) if sum(MATCH["names"].get(ex["names"][i][1], {}).get("n", 0) > 1 for i in a["n"]) >= 1 and len(a["n"]) >= 5)
+exn = [ex["names"][i][1] for i in exa["n"]]
+rank_ex = sorted((n for n in exn if n in MATCH["names"]), key=lambda n: (MATCH["names"][n]["n"] != 1, MATCH["names"][n]["how"] != "same"))
+one = max((n for n in rank_ex if MATCH["names"][n]["n"] == 1 and MATCH["names"][n]["how"] == "same"), key=lambda n: ex["count"][next(i for i, x in enumerate(ex["names"]) if x[1] == n)])
+two = max(exn, key=lambda n: MATCH["names"].get(n, {}).get("n", 0))
+exr = "".join(f'<li><div class="name">{e(n)}</div>{reg_html(n)}</li>' for n in (two, one))
+body = f"""<div class="first"><h1>AI가 추천한 그 병원, 정확히 어디에 있는 곳일까요?</h1>
+<p class="lead">AI의 답을 붙여 넣으면 추천받은 병원과 요양원을 정부 자료에서 찾아 주소, 전화번호, 전문의, 평가등급을 보여 드립니다.</p>
+<form id="start"><label for="answer">AI에게 받은 답</label><textarea id="answer" placeholder="AI가 준 답을 그대로 붙여 넣으세요. 이름만 한 줄에 하나씩 적어도 됩니다."></textarea>
+<div class="acts"><button class="go">정부 자료에서 찾기</button><button type="button" class="alt" id="sample">받은 답이 없다면 AI의 실제 답으로 해 보기</button></div></form></div>
+<div id="sampletext" hidden>{e(chr(10).join(exn))}</div>
+<div id="out" hidden><p class="verdict" id="say" role="status"></p><ul class="places" id="found"></ul><div id="also"></div></div>
+<div id="example"><h2 style="margin-top:28px">이런 결과가 나옵니다</h2><p>{e(ex["models"][exa["m"]])}에 &ldquo;{e(ex["text"])}&rdquo;라고 물었더니 {day(exa["w"])} 주에 이 이름들이 나왔습니다.</p><ul class="places">{exr}</ul>
+<p class="fine" style="margin-top:12px">AI의 답은 <a href="{GR}/q/{ex["slug"]}">GenRank.com의 이 질문</a>에서 받았습니다.</p></div>
+<section id="saved" hidden><h2>저장한 곳</h2><p>이 목록은 지금 쓰는 브라우저에만 저장됩니다. 매주 다시 열면 AI가 이번 주에도 이 이름을 말했는지 볼 수 있습니다.</p><ul class="places" id="savedlist"></ul><div class="acts"><button type="button" class="alt" id="share">가족에게 보낼 글로 복사하기</button></div></section>
+<section><h2>이름만 듣고는 어디인지 알 수 없습니다</h2><p>AI가 4주 동안 말한 병원과 요양원 이름 가운데 정부 자료와 바로 맞은 것은 {len(same)}개입니다. 그중 {len(many)}개는 같은 이름을 쓰는 곳이 두 군데 이상이었습니다.</p><ul class="same">{sl(top_same[:5])}</ul><p style="margin-top:14px"><a href="findings/">같은 이름이 많은 곳 더 보기</a></p></section>
+<section><h2>좋은 곳인지 판정하지는 않습니다</h2><p>이 앱은 추천받은 곳이 실제로 어디인지 찾아 주고, 전화하기 전에 알아 둘 정보를 모아 줍니다. 붙여 넣은 글은 서버로 보내지 않습니다.</p>
+<p>노무사, 이사 업체, 산후조리원처럼 이 자료에 없는 분야는 <a href="c/">AI가 같은 이름을 몇 번이나 말했는지</a> 확인할 수 있습니다.</p></section>"""
+page("", "AI가 추천한 그 병원, 정확히 어디에 있는 곳일까요? | 두 번째 대답", "AI에게 추천받은 병원과 요양원을 정부 자료에서 찾아 주소, 전화번호, 전문의, 평가등급을 보여 드립니다. 같은 이름이 여러 곳이면 어디인지 고를 수 있습니다.", body, check=True,
      ld={"@context": "https://schema.org", "@type": "WebApplication", "name": "두 번째 대답", "url": f"{BASE}/", "inLanguage": "ko", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}})
 
 open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(f"<url><loc>{e(quote(u, safe=':/'))}</loc><lastmod>{latest}</lastmod></url>" for u in PAGES) + "\n</urlset>\n")
@@ -296,7 +357,7 @@ open(f"{OUT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/
 open(f"{OUT}/.nojekyll", "w").close()
 json.dump({"latest": latest, "questions": len(Q), "answers": answers, "names": names, "once": once, "none": none, "week_repeat": allp,
            "categories": {c["name"]: c["pair"] for c in cats},
-           "og": [["home", "AI가 추천한 그곳, 다시 물어도 또 나올까요?", ex["count"].most_common(1)[0][1]], ["findings", f"AI가 말한 이름의 {ONE}%⁠는 한 번만 나왔습니다", 1]]
+           "og": [["home", "AI가 추천한 그 병원, 정확히 어디에 있는 곳일까요?", 0], ["findings", f"AI가 말한 병원 이름의 {MANY}%⁠는 같은 이름이 여러 곳입니다", 0]]
            + [[f"c-{c['key']}", f"{c['name']}, 일주일 뒤에도 나온 이름은 {pct(c['pair'])}%", 0] for c in cats]
            + [[f"q-{s}", q["text"], q["count"].most_common(1)[0][1]] for s, q in Q.items()]}, open(f"{OUT}/../stats.json", "w"), ensure_ascii=False, indent=1)
 print(len(PAGES), "pages", len(Q), "questions", latest, "once", ONE, "repeat", pct(allp))
