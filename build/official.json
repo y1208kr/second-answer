@@ -1,26 +1,26 @@
 {
- "senior": {"title": "공식 조회처", "categories": ["services-care-senior", "services-care-homecare"], "links": [
-  {"name": "노인장기요양보험", "url": "https://www.longtermcare.or.kr/", "what": "첫 화면에서 가까운 장기요양기관을 찾아볼 수 있습니다."},
-  {"name": "건강보험심사평가원 병원평가", "url": "https://www.hira.or.kr/ra/eval/getDiagEvlView.do?pgmid=HIRAA030004000100", "what": "요양병원이라면 이 안내에서 평가 결과 조회로 들어갈 수 있습니다."}]},
- "hospital": {"title": "공식 조회처", "categories": ["services-health-dental", "services-health-implant", "services-health-orthodontics", "services-health-spine", "services-health-fertility", "services-health-mental", "services-health-vision-correction", "services-health-checkup"], "links": [
-  {"name": "건강보험심사평가원 병원·약국 찾기", "url": "https://www.hira.or.kr/ra/hosp/getHealthMap.do?pgmid=HIRAA030002010000", "what": "종류와 진료과목으로 병원을 찾을 수 있습니다."}]},
- "postpartum": {"title": "공식 조회처", "categories": ["services-care-postpartum"], "links": [
-  {"name": "아이사랑 산후조리원 평가 우수 기관", "url": "https://www.childcare.go.kr/?menuno=671", "what": "2026년 평가 결과가 붙임 파일로 올라와 있습니다. 명단에 없다고 해서 나쁜 곳은 아닙니다."},
-  {"name": "아이사랑 전국 산후조리원 현황", "url": "https://www.childcare.go.kr/?menuno=640", "what": "전국 산후조리원 목록 파일과 조회 화면 주소가 있습니다."}]},
- "funeral": {"title": "공식 조회처", "categories": ["services-care-funeral"], "links": [
-  {"name": "공정거래위원회 내 상조 찾아줘", "url": "https://www.mysangjo.or.kr/", "what": "상조회사라면 등록 여부를 확인할 수 있습니다."}]},
- "childcare": {"title": "공식 조회처", "categories": ["services-care-childcare"], "links": [
-  {"name": "아이사랑 어린이집 찾기", "url": "https://www.childcare.go.kr/?menuno=166", "what": "지역과 조건으로 어린이집을 찾을 수 있습니다."}]},
- "law": {"title": "공식 조회처", "categories": ["services-legal-labor", "services-legal-workers-comp", "services-legal-divorce", "services-legal-personal-injury", "services-legal-bankruptcy"], "links": [
-  {"name": "대한변호사협회 변호사 검색", "url": "https://www.koreanbar.or.kr/pages/search/search1.asp", "what": "성명, 전문분야, 사무소명으로 변호사를 찾을 수 있습니다."}]},
- "labor": {"title": "공식 조회처", "categories": ["services-professional-labor"], "links": [
+ "senior": {"title": "공식 사이트에서 확인하기", "categories": ["services-care-senior", "services-care-homecare"], "links": [
+  {"name": "노인장기요양보험", "url": "https://www.longtermcare.or.kr/", "what": "집에서 가까운 장기요양기관을 찾을 수 있습니다."},
+  {"name": "건강보험심사평가원 병원평가", "url": "https://www.hira.or.kr/ra/eval/getDiagEvlView.do?pgmid=HIRAA030004000100", "what": "요양병원이라면 평가 결과를 조회할 수 있습니다."}]},
+ "hospital": {"title": "공식 사이트에서 확인하기", "categories": ["services-health-dental", "services-health-implant", "services-health-orthodontics", "services-health-spine", "services-health-fertility", "services-health-mental", "services-health-vision-correction", "services-health-checkup"], "links": [
+  {"name": "건강보험심사평가원 병원·약국 찾기", "url": "https://www.hira.or.kr/ra/hosp/getHealthMap.do?pgmid=HIRAA030002010000", "what": "병원 종류와 진료과목을 골라 찾을 수 있습니다."}]},
+ "postpartum": {"title": "공식 사이트에서 확인하기", "categories": ["services-care-postpartum"], "links": [
+  {"name": "아이사랑 산후조리원 평가 우수 기관", "url": "https://www.childcare.go.kr/?menuno=671", "what": "2026년 평가 결과를 첨부 파일로 볼 수 있습니다. 명단에 없다고 해서 나쁜 곳은 아닙니다."},
+  {"name": "아이사랑 전국 산후조리원 현황", "url": "https://www.childcare.go.kr/?menuno=640", "what": "전국 산후조리원 목록을 내려받을 수 있습니다."}]},
+ "funeral": {"title": "공식 사이트에서 확인하기", "categories": ["services-care-funeral"], "links": [
+  {"name": "공정거래위원회 내 상조 찾아줘", "url": "https://www.mysangjo.or.kr/", "what": "상조회사가 정식으로 등록된 곳인지 확인할 수 있습니다."}]},
+ "childcare": {"title": "공식 사이트에서 확인하기", "categories": ["services-care-childcare"], "links": [
+  {"name": "아이사랑 어린이집 찾기", "url": "https://www.childcare.go.kr/?menuno=166", "what": "지역과 조건을 골라 어린이집을 찾을 수 있습니다."}]},
+ "law": {"title": "공식 사이트에서 확인하기", "categories": ["services-legal-labor", "services-legal-workers-comp", "services-legal-divorce", "services-legal-personal-injury", "services-legal-bankruptcy"], "links": [
+  {"name": "대한변호사협회 변호사 검색", "url": "https://www.koreanbar.or.kr/pages/search/search1.asp", "what": "이름, 전문분야, 사무소 이름으로 변호사를 찾을 수 있습니다."}]},
+ "labor": {"title": "공식 사이트에서 확인하기", "categories": ["services-professional-labor"], "links": [
   {"name": "한국공인노무사회", "url": "https://www.kcplaa.or.kr/", "what": "첫 화면의 검색창에서 공인노무사를 찾을 수 있습니다."}]},
- "tax": {"title": "공식 조회처", "categories": ["services-professional-accounting"], "links": [
+ "tax": {"title": "공식 사이트에서 확인하기", "categories": ["services-professional-accounting"], "links": [
   {"name": "한국세무사회 세무사 찾기", "url": "https://m.kacpta.or.kr/m_2024/board/sub_search.asp?code=2&zipcode=", "what": "세무사 사무소를 찾을 수 있습니다."}]},
- "staffing": {"title": "공식 조회처", "categories": ["services-professional-staffing"], "links": [
-  {"name": "고용노동부 국내 유료직업소개사업소 현황", "url": "https://www.data.go.kr/data/15068777/fileData.do", "what": "국내 유료직업소개사업소 목록을 표 파일로 내려받을 수 있습니다."}]},
- "wedding": {"title": "공식 조회처", "categories": ["services-events-matchmaking"], "links": [
-  {"name": "성평등가족부 결혼중개업체 공시 현황", "url": "https://www.mogef.go.kr/io/ind/io_ind_s005d.do?mid=old919&bbtSn=65", "what": "국내와 국제 결혼중개업체의 공시 목록입니다."}]},
- "training": {"title": "공식 조회처", "categories": ["services-education-coding"], "links": [
-  {"name": "고용24 훈련 과정 검색", "url": "https://m.work24.go.kr/hr/a/a/1100/trnnCrsInf.do", "what": "지역, 분야, 비용으로 훈련 과정을 찾을 수 있습니다."}]}
+ "staffing": {"title": "공식 사이트에서 확인하기", "categories": ["services-professional-staffing"], "links": [
+  {"name": "고용노동부 국내 유료직업소개사업소 현황", "url": "https://www.data.go.kr/data/15068777/fileData.do", "what": "국내 유료직업소개사업소 목록을 파일로 내려받을 수 있습니다."}]},
+ "wedding": {"title": "공식 사이트에서 확인하기", "categories": ["services-events-matchmaking"], "links": [
+  {"name": "성평등가족부 결혼중개업체 공시 현황", "url": "https://www.mogef.go.kr/io/ind/io_ind_s005d.do?mid=old919&bbtSn=65", "what": "국내와 국제 결혼중개업체의 공시 내용을 볼 수 있습니다."}]},
+ "training": {"title": "공식 사이트에서 확인하기", "categories": ["services-education-coding"], "links": [
+  {"name": "고용24 훈련 과정 검색", "url": "https://m.work24.go.kr/hr/a/a/1100/trnnCrsInf.do", "what": "지역, 분야, 비용을 골라 훈련 과정을 찾을 수 있습니다."}]}
 }
