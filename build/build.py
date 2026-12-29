@@ -4,7 +4,7 @@
 사용법: python3 build/build.py <data 폴더> <출력 폴더> <공개 주소>
 data 폴더: questions.json(분야와 질문 목록), weeks/<slug>.json(서버 함수 응답)
 """
-import html, itertools, json, os, re, shutil, sys
+import hashlib, html, itertools, json, os, re, shutil, sys
 from collections import Counter, defaultdict
 from urllib.parse import quote, urlparse
 
@@ -102,7 +102,7 @@ def page(path, title, desc, body, og="home", ld=None, root=None):
 <meta name="theme-color" content="#e8ede8">
 <link rel="icon" href="{up}icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{up}fonts/fonts.css">
-<link rel="stylesheet" href="{up}app.css">
+<link rel="stylesheet" href="{up}app.css?v={VER}">
 {f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''}
 </head>
 <body>
@@ -111,7 +111,7 @@ def page(path, title, desc, body, og="home", ld=None, root=None):
 {body}
 </main>
 <footer class="w"><div class="src">출처 <a href="https://www.genrank.com/ko-kr">GenRank.com</a><br>AI의 답은 GenRank.com API로 받아 매주 새로 고칩니다.<br>자주 나왔다고 더 좋은 곳은 아닙니다. 어떤 업체와도 관계없이 만든 비영리 사이트입니다.</div></footer>
-<script src="{up}app.js" defer></script>
+<script src="{up}app.js?v={VER}" defer></script>
 </body>
 </html>
 """
@@ -132,6 +132,8 @@ def official(cat):
 
 
 PAGES = []
+# 고친 화면 파일을 브라우저가 바로 다시 받도록 내용으로 만든 값을 주소에 붙인다
+VER = hashlib.sha1(b"".join(open(f"{HERE}/../site/{n}", "rb").read() for n in ("app.js", "app.css"))).hexdigest()[:8]
 shutil.rmtree(OUT, ignore_errors=True)
 shutil.copytree(f"{HERE}/../site", OUT)
 cats = cfg["categories"]  # key, name, group, questions[]
