@@ -6,6 +6,7 @@ AI에게 받은 답을 붙여 넣으면, 여러 AI가 최근 4주 동안 낸 답
 그 이름을 AI가 여러 번 말하는지, 어쩌다 한 번 말했는지를 보여 줍니다.
 
 - 주소: https://y1208kr.github.io/second-answer/
+- 시연 영상: https://www.youtube.com/watch?v=BN1pvlCTKnA
 - 자료: [GenRank.com](https://www.genrank.com/ko-kr)
 
 ![첫 화면](media/screen-home.jpg)
