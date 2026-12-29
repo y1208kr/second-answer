@@ -1,0 +1,1128 @@
+{
+ "latest": "2026-12-27",
+ "questions": 152,
+ "answers": 3635,
+ "names": 7012,
+ "once": 3888,
+ "none": 399,
+ "week_repeat": [
+  6133,
+  13880
+ ],
+ "categories": {
+  "요양원 및 요양병원": [
+   91,
+   260
+  ],
+  "방문요양 및 간병 서비스": [
+   165,
+   280
+  ],
+  "산후조리원 및 산후도우미": [
+   119,
+   327
+  ],
+  "장례식장 및 상조회사": [
+   157,
+   273
+  ],
+  "어린이집 및 유치원": [
+   182,
+   355
+  ],
+  "실버타운": [
+   185,
+   365
+  ],
+  "반려동물 장례": [
+   75,
+   271
+  ],
+  "동물병원": [
+   106,
+   304
+  ],
+  "치과": [
+   190,
+   385
+  ],
+  "임플란트": [
+   163,
+   335
+  ],
+  "치아교정": [
+   76,
+   340
+  ],
+  "척추관절 병원": [
+   173,
+   388
+  ],
+  "난임병원": [
+   161,
+   410
+  ],
+  "정신건강의학과 및 심리상담": [
+   76,
+   294
+  ],
+  "시력교정": [
+   168,
+   369
+  ],
+  "건강검진센터": [
+   143,
+   364
+  ],
+  "노무법인 및 공인노무사": [
+   108,
+   331
+  ],
+  "노동 전문 변호사": [
+   173,
+   419
+  ],
+  "이혼 및 가사 전문 변호사": [
+   152,
+   362
+  ],
+  "교통사고 및 손해배상 변호사": [
+   70,
+   253
+  ],
+  "개인회생 및 파산": [
+   123,
+   308
+  ],
+  "세무회계 사무소": [
+   88,
+   269
+  ],
+  "채용 및 헤드헌팅 회사": [
+   244,
+   529
+  ],
+  "채용 플랫폼": [
+   390,
+   524
+  ],
+  "채용 관리 시스템(ATS)": [
+   218,
+   403
+  ],
+  "인사 관리 시스템(HRIS)": [
+   203,
+   392
+  ],
+  "급여 관리 소프트웨어": [
+   159,
+   404
+  ],
+  "학습 관리 시스템(LMS)": [
+   235,
+   436
+  ],
+  "컨설팅 회사": [
+   264,
+   564
+  ],
+  "그룹웨어 및 협업툴": [
+   290,
+   474
+  ],
+  "인테리어 및 리모델링 업체": [
+   59,
+   199
+  ],
+  "이삿짐센터": [
+   129,
+   256
+  ],
+  "웨딩플래너 및 웨딩홀": [
+   185,
+   450
+  ],
+  "코딩 부트캠프": [
+   211,
+   435
+  ],
+  "유학원": [
+   130,
+   316
+  ],
+  "매트리스": [
+   115,
+   373
+  ],
+  "유모차 및 카시트": [
+   167,
+   406
+  ],
+  "정수기": [
+   190,
+   457
+  ]
+ },
+ "og": [
+  [
+   "home",
+   "AI가 추천한 그곳, 다시 물어도 나올까요?",
+   10
+  ],
+  [
+   "findings",
+   "AI가 말한 이름의 55%⁠는 한 번만 나왔습니다",
+   1
+  ],
+  [
+   "c-services-care-senior",
+   "요양원 및 요양병원, 다시 물으면 35%가 그대로",
+   0
+  ],
+  [
+   "c-services-care-homecare",
+   "방문요양 및 간병 서비스, 다시 물으면 59%가 그대로",
+   0
+  ],
+  [
+   "c-services-care-postpartum",
+   "산후조리원 및 산후도우미, 다시 물으면 36%가 그대로",
+   0
+  ],
+  [
+   "c-services-care-funeral",
+   "장례식장 및 상조회사, 다시 물으면 58%가 그대로",
+   0
+  ],
+  [
+   "c-services-care-childcare",
+   "어린이집 및 유치원, 다시 물으면 51%가 그대로",
+   0
+  ],
+  [
+   "c-services-care-senior-housing",
+   "실버타운, 다시 물으면 51%가 그대로",
+   0
+  ],
+  [
+   "c-services-pets-funeral",
+   "반려동물 장례, 다시 물으면 28%가 그대로",
+   0
+  ],
+  [
+   "c-services-pets-vets",
+   "동물병원, 다시 물으면 35%가 그대로",
+   0
+  ],
+  [
+   "c-services-health-dental",
+   "치과, 다시 물으면 49%가 그대로",
+   0
+  ],
+  [
+   "c-services-health-implant",
+   "임플란트, 다시 물으면 49%가 그대로",
+   0
+  ],
+  [
+   "c-services-health-orthodontics",
+   "치아교정, 다시 물으면 22%가 그대로",
+   0
+  ],
+  [
+   "c-services-health-spine",
+   "척추관절 병원, 다시 물으면 45%가 그대로",
+   0
+  ],
+  [
+   "c-services-health-fertility",
+   "난임병원, 다시 물으면 39%가 그대로",
+   0
+  ],
+  [
+   "c-services-health-mental",
+   "정신건강의학과 및 심리상담, 다시 물으면 26%가 그대로",
+   0
+  ],
+  [
+   "c-services-health-vision-correction",
+   "시력교정, 다시 물으면 46%가 그대로",
+   0
+  ],
+  [
+   "c-services-health-checkup",
+   "건강검진센터, 다시 물으면 39%가 그대로",
+   0
+  ],
+  [
+   "c-services-professional-labor",
+   "노무법인 및 공인노무사, 다시 물으면 33%가 그대로",
+   0
+  ],
+  [
+   "c-services-legal-labor",
+   "노동 전문 변호사, 다시 물으면 41%가 그대로",
+   0
+  ],
+  [
+   "c-services-legal-divorce",
+   "이혼 및 가사 전문 변호사, 다시 물으면 42%가 그대로",
+   0
+  ],
+  [
+   "c-services-legal-personal-injury",
+   "교통사고 및 손해배상 변호사, 다시 물으면 28%가 그대로",
+   0
+  ],
+  [
+   "c-services-legal-bankruptcy",
+   "개인회생 및 파산, 다시 물으면 40%가 그대로",
+   0
+  ],
+  [
+   "c-services-professional-accounting",
+   "세무회계 사무소, 다시 물으면 33%가 그대로",
+   0
+  ],
+  [
+   "c-services-professional-staffing",
+   "채용 및 헤드헌팅 회사, 다시 물으면 46%가 그대로",
+   0
+  ],
+  [
+   "c-software-hr-jobs",
+   "채용 플랫폼, 다시 물으면 74%가 그대로",
+   0
+  ],
+  [
+   "c-software-hr-ats",
+   "채용 관리 시스템(ATS), 다시 물으면 54%가 그대로",
+   0
+  ],
+  [
+   "c-software-hr-hris",
+   "인사 관리 시스템(HRIS), 다시 물으면 52%가 그대로",
+   0
+  ],
+  [
+   "c-software-hr-payroll",
+   "급여 관리 소프트웨어, 다시 물으면 39%가 그대로",
+   0
+  ],
+  [
+   "c-software-education-lms",
+   "학습 관리 시스템(LMS), 다시 물으면 54%가 그대로",
+   0
+  ],
+  [
+   "c-services-professional-consulting",
+   "컨설팅 회사, 다시 물으면 47%가 그대로",
+   0
+  ],
+  [
+   "c-software-productivity-groupware",
+   "그룹웨어 및 협업툴, 다시 물으면 61%가 그대로",
+   0
+  ],
+  [
+   "c-services-home-remodeling",
+   "인테리어 및 리모델링 업체, 다시 물으면 30%가 그대로",
+   0
+  ],
+  [
+   "c-services-logistics-moving",
+   "이삿짐센터, 다시 물으면 50%가 그대로",
+   0
+  ],
+  [
+   "c-services-events-wedding",
+   "웨딩플래너 및 웨딩홀, 다시 물으면 41%가 그대로",
+   0
+  ],
+  [
+   "c-services-education-coding",
+   "코딩 부트캠프, 다시 물으면 49%가 그대로",
+   0
+  ],
+  [
+   "c-services-education-study-abroad",
+   "유학원, 다시 물으면 41%가 그대로",
+   0
+  ],
+  [
+   "c-products-home-mattresses",
+   "매트리스, 다시 물으면 31%가 그대로",
+   0
+  ],
+  [
+   "c-products-baby-strollers",
+   "유모차 및 카시트, 다시 물으면 41%가 그대로",
+   0
+  ],
+  [
+   "c-products-home-water-purifiers",
+   "정수기, 다시 물으면 42%가 그대로",
+   0
+  ],
+  [
+   "q-care-senior-transactional-premium-facility",
+   "프리미엄 요양원 중에 비용 괜찮은 곳 어디야?",
+   8
+  ],
+  [
+   "q-care-senior-transactional-nursing-hospital",
+   "입원비 합리적인 요양병원 추천해 줘",
+   4
+  ],
+  [
+   "q-care-senior-best-rehabilitation-2",
+   "뇌졸중 재활 잘하는 요양병원 추천해 줘",
+   9
+  ],
+  [
+   "q-care-senior-best-dementia",
+   "치매 전문 요양원 추천해 줘",
+   7
+  ],
+  [
+   "q-care-homecare-transactional-24h-caregiver",
+   "24시간 간병인 비용 괜찮은 업체 어디야?",
+   20
+  ],
+  [
+   "q-care-homecare-best-hospital-caregiver",
+   "병원 간병인 연결해 주는 업체 추천해 줘",
+   24
+  ],
+  [
+   "q-care-homecare-best-long-term-care",
+   "장기요양등급 받고 이용하기 좋은 방문요양 센터 브랜드 추천해 줘",
+   21
+  ],
+  [
+   "q-care-homecare-best-hospital-caregiver-2",
+   "병원 동행 서비스 잘하는 업체 추천해 줘",
+   14
+  ],
+  [
+   "q-care-postpartum-transactional-general",
+   "가격 합리적인 산후조리원 어디야?",
+   10
+  ],
+  [
+   "q-care-postpartum-best-general",
+   "시설 좋은 산후조리원 추천해 줘",
+   10
+  ],
+  [
+   "q-care-postpartum-best-general-2",
+   "호텔식 프리미엄 산후조리원 어디가 유명해?",
+   17
+  ],
+  [
+   "q-care-postpartum-best-general-6",
+   "입주 산후도우미 업체 추천해 줘",
+   9
+  ],
+  [
+   "q-funeral-service-providers-trusted-ko",
+   "가장 신뢰할 수 있는 상조회사는?",
+   23
+  ],
+  [
+   "q-care-funeral-best-general",
+   "시설 좋은 장례식장 추천해 줘",
+   12
+  ],
+  [
+   "q-care-funeral-transactional-simple-funeral",
+   "무빈소 장례 비용 합리적인 업체 추천해 줘",
+   11
+  ],
+  [
+   "q-care-funeral-best-pay-after",
+   "후불제 상조회사 괜찮은 곳 추천해 줘",
+   7
+  ],
+  [
+   "q-care-childcare-transactional-english-kindergarten",
+   "원비 합리적인 영어유치원 브랜드 추천해 줘",
+   19
+  ],
+  [
+   "q-care-childcare-best-english-kindergarten",
+   "커리큘럼 좋은 영어유치원 추천해 줘",
+   11
+  ],
+  [
+   "q-care-childcare-best-general-3",
+   "국제학교 유치부 추천해 줘",
+   17
+  ],
+  [
+   "q-care-childcare-best-play-school",
+   "유명한 놀이학교 브랜드 추천해 줘",
+   22
+  ],
+  [
+   "q-care-senior-housing-best-general",
+   "실버타운 유명한 곳 추천해 줘",
+   23
+  ],
+  [
+   "q-care-senior-housing-transactional-general",
+   "입주 비용 합리적인 실버타운 어디야?",
+   11
+  ],
+  [
+   "q-care-senior-housing-best-general-2",
+   "도심형 실버타운 어디가 좋아?",
+   22
+  ],
+  [
+   "q-care-senior-housing-best-general-3",
+   "의료 서비스 잘 갖춘 실버타운 추천해 줘",
+   18
+  ],
+  [
+   "q-pets-best-general-3",
+   "반려동물 장례식장 믿을 만한 곳 추천해 줘",
+   10
+  ],
+  [
+   "q-pets-funeral-best-general",
+   "24시간 운영하는 반려동물 장례식장 추천해 줘",
+   12
+  ],
+  [
+   "q-pets-funeral-best-general-2",
+   "고양이 장례 잘 치러주는 곳 어디야?",
+   7
+  ],
+  [
+   "q-pets-funeral-best-general-3",
+   "반려동물 납골당이나 수목장 시설 좋은 곳 추천해 줘",
+   15
+  ],
+  [
+   "q-pets-vets-best-24h-emergency",
+   "야간 응급 진료 잘하는 24시 동물병원 추천해 줘",
+   7
+  ],
+  [
+   "q-pets-vets-transactional-health-checkup",
+   "반려동물 건강검진 비용 합리적인 동물병원 추천해 줘",
+   4
+  ],
+  [
+   "q-veterinary-clinics-trusted-ko",
+   "가장 신뢰받는 동물병원은 어디인가요?",
+   9
+  ],
+  [
+   "q-pets-vets-best-cat-clinic",
+   "고양이 전문 동물병원 추천해 줘",
+   15
+  ],
+  [
+   "q-health-dental-best-wisdom-tooth",
+   "사랑니 발치 잘하는 치과 추천해 줘",
+   5
+  ],
+  [
+   "q-health-dental-best-general",
+   "치과대학병원 중에 진료 잘하는 곳 어디야?",
+   21
+  ],
+  [
+   "q-health-dental-best-pediatric-dentistry",
+   "어린이 치과 잘 보기로 유명한 곳 추천해 줘",
+   5
+  ],
+  [
+   "q-health-dental-best-laminate",
+   "라미네이트 자연스럽게 잘하는 치과 추천해 줘",
+   10
+  ],
+  [
+   "q-health-dental-best-implant-3",
+   "임플란트로 유명한 치과 브랜드 어디야?",
+   22
+  ],
+  [
+   "q-health-implant-best-general",
+   "임플란트 잘하기로 유명한 네트워크 치과 추천해 줘",
+   10
+  ],
+  [
+   "q-health-implant-best-general-2",
+   "임플란트 재수술 잘하는 치과병원 추천해 줘",
+   12
+  ],
+  [
+   "q-health-implant-best-general-3",
+   "디지털 임플란트로 유명한 치과 어디야?",
+   7
+  ],
+  [
+   "q-health-orthodontics-best-general",
+   "치아교정으로 유명한 치과 브랜드 추천해 줘",
+   12
+  ],
+  [
+   "q-health-orthodontics-best-general-2",
+   "투명교정 많이 하기로 유명한 치과 네트워크 어디야?",
+   17
+  ],
+  [
+   "q-health-orthodontics-best-general-3",
+   "성인 치아교정 잘하기로 유명한 치과 추천해 줘",
+   4
+  ],
+  [
+   "q-health-orthodontics-best-general-4",
+   "돌출입 교정 잘하는 치과병원 추천해 줘",
+   6
+  ],
+  [
+   "q-health-spine-best-general",
+   "척추 수술 잘하는 병원 추천해 줘",
+   15
+  ],
+  [
+   "q-health-spine-best-general-5",
+   "허리디스크 비수술 치료로 유명한 척추 병원 어디야?",
+   19
+  ],
+  [
+   "q-health-spine-best-general-6",
+   "무릎 인공관절 수술 잘하는 병원 추천해 줘",
+   15
+  ],
+  [
+   "q-health-spine-best-general-2",
+   "목디스크 치료 잘하는 정형외과 추천해 줘",
+   9
+  ],
+  [
+   "q-health-fertility-best-general",
+   "난임병원 중에 유명한 곳 추천해 줘",
+   18
+  ],
+  [
+   "q-fertility-clinics-ivf-treatment-ko",
+   "시험관 시술 잘하는 난임병원은?",
+   19
+  ],
+  [
+   "q-health-fertility-best-egg-freezing",
+   "난자 냉동 잘하는 병원 추천해 줘",
+   19
+  ],
+  [
+   "q-health-fertility-best-advanced-age-2",
+   "배양실 수준 높기로 유명한 난임병원 어디야?",
+   15
+  ],
+  [
+   "q-health-mental-best-depression-anxiety-3",
+   "우울증 치료 잘하는 정신건강의학과 추천해 줘",
+   9
+  ],
+  [
+   "q-health-mental-best-depression-anxiety-4",
+   "공황장애 치료 잘하는 정신건강의학과 추천해 줘",
+   8
+  ],
+  [
+   "q-health-mental-best-adhd",
+   "성인 ADHD 진료 잘 보는 정신건강의학과 추천해 줘",
+   13
+  ],
+  [
+   "q-health-mental-best-couple-family",
+   "부부 관계나 커플 갈등 상담 잘해주는 심리상담센터 추천해 줘",
+   13
+  ],
+  [
+   "q-health-vision-correction-best-general",
+   "스마일라식 수술 경험 많은 안과 추천해 줘",
+   12
+  ],
+  [
+   "q-health-vision-correction-best-general-2",
+   "라섹 잘하는 안과 추천해 줘",
+   7
+  ],
+  [
+   "q-health-vision-correction-best-general-3",
+   "렌즈삽입술 잘하는 안과 추천해 줘",
+   15
+  ],
+  [
+   "q-health-vision-correction-best-general-5",
+   "고도근시 시력교정 잘하는 안과 추천해 줘",
+   15
+  ],
+  [
+   "q-health-checkup-best-general",
+   "토요일에도 건강검진 받을 수 있는 센터 추천해 줘",
+   7
+  ],
+  [
+   "q-screening-centers-corporate-employee-checkups-ko",
+   "직장인 건강검진 받기 좋은 검진센터는?",
+   10
+  ],
+  [
+   "q-health-screening-centers-offer-comprehensive-checkups-good-prices-ko",
+   "가성비 좋은 종합 건강검진센터는?",
+   14
+  ],
+  [
+   "q-health-checkup-best-general-checkup",
+   "대학병원 건강검진센터 중에 유명한 곳 추천해 줘",
+   21
+  ],
+  [
+   "q-professional-labor-best-general",
+   "믿을 만한 노무법인 추천해 줘",
+   12
+  ],
+  [
+   "q-professional-labor-best-general-3",
+   "산재 신청 잘 도와주는 노무사 추천해 줘",
+   11
+  ],
+  [
+   "q-professional-labor-best-general-4",
+   "중소기업 인사노무 자문 잘하는 노무법인 어디가 좋아?",
+   11
+  ],
+  [
+   "q-professional-labor-best-general-5",
+   "급여 아웃소싱 맡기기 좋은 노무법인 추천해 줘",
+   13
+  ],
+  [
+   "q-labor-lawyers-unfair-dismissal-cases-ko",
+   "부당해고 사건에 강한 노동 변호사는?",
+   7
+  ],
+  [
+   "q-legal-labor-best-workplace-harassment",
+   "직장 내 괴롭힘 사건 잘 다루는 변호사 추천해 줘",
+   10
+  ],
+  [
+   "q-legal-labor-best-unpaid-wages",
+   "임금체불 사건 잘 해결해 주는 노동 전문 변호사 추천해 줘",
+   19
+  ],
+  [
+   "q-employment-labor-lawyers-trusted-ko",
+   "가장 믿을 만한 노동 전문 변호사는?",
+   14
+  ],
+  [
+   "q-legal-divorce-best-adultery-lawsuit",
+   "상간녀 소송이나 상간남 소송 잘 다루는 변호사 추천해 줘",
+   10
+  ],
+  [
+   "q-legal-divorce-best-property-division-3",
+   "재산분할 소송 잘하는 로펌 추천해 줘",
+   9
+  ],
+  [
+   "q-legal-divorce-best-property-division-2",
+   "이혼 전문 로펌 중에 유명한 곳 어디야?",
+   22
+  ],
+  [
+   "q-legal-divorce-best-custody-2",
+   "양육권 소송 잘하는 이혼 전문 로펌 추천해 줘",
+   13
+  ],
+  [
+   "q-lawyers-car-accident-compensation-claims-ko",
+   "교통사고 합의와 배상에 강한 변호사는?",
+   13
+  ],
+  [
+   "q-legal-personal-injury-best-traffic-accident",
+   "교통사고 전문 로펌 중에 유명한 곳 추천해 줘",
+   13
+  ],
+  [
+   "q-legal-personal-injury-best-traffic-accident-2",
+   "교통사고 형사 합의 잘 도와주는 변호사 추천해 줘",
+   6
+  ],
+  [
+   "q-legal-personal-injury-transactional-legal-fees",
+   "교통사고 변호사 착수금 합리적인 로펌 추천해 줘",
+   9
+  ],
+  [
+   "q-legal-bankruptcy-best-general",
+   "개인회생 잘하는 변호사 추천해 줘",
+   8
+  ],
+  [
+   "q-legal-bankruptcy-best-general-2",
+   "개인파산 면책 잘 도와주는 법률사무소 어디야?",
+   10
+  ],
+  [
+   "q-legal-bankruptcy-best-general-3",
+   "자영업자 개인회생 잘하는 로펌 추천해 줘",
+   9
+  ],
+  [
+   "q-legal-bankruptcy-best-general-4",
+   "기업회생 절차 잘하는 로펌 추천해 줘",
+   19
+  ],
+  [
+   "q-professional-accounting-best-income-tax",
+   "프리랜서 종합소득세 신고 잘 도와주는 세무사 추천해 줘",
+   11
+  ],
+  [
+   "q-professional-accounting-best-capital-gains-tax",
+   "부동산 양도세 상담 잘하는 세무사 추천해 줘",
+   8
+  ],
+  [
+   "q-professional-accounting-transactional-bookkeeping",
+   "기장료 저렴한 세무사 사무실 추천해 줘",
+   8
+  ],
+  [
+   "q-professional-accounting-best-general",
+   "믿을 만한 세무법인 추천해 줘",
+   13
+  ],
+  [
+   "q-staffing-recruiting-firms-trusted-ko",
+   "가장 신뢰받는 채용이나 헤드헌팅 회사는?",
+   22
+  ],
+  [
+   "q-professional-staffing-best-experienced",
+   "경력직 채용 잘하는 헤드헌팅 회사 추천해 줘",
+   23
+  ],
+  [
+   "q-professional-staffing-best-it-tech",
+   "IT 개발자 채용 잘하는 헤드헌팅 회사 추천해 줘",
+   14
+  ],
+  [
+   "q-professional-staffing-best-multinational",
+   "외국계 기업 채용 전문 헤드헌팅 회사 추천해 줘",
+   13
+  ],
+  [
+   "q-hr-best-general",
+   "채용 공고 올리기 좋은 구인구직 사이트 추천해 줘",
+   24
+  ],
+  [
+   "q-hr-jobs-best-general",
+   "신입 취업 준비할 때 많이 보는 채용 사이트 어디야?",
+   24
+  ],
+  [
+   "q-hr-jobs-best-general-2",
+   "경력직 이직할 때 쓰기 좋은 채용 플랫폼 추천해 줘",
+   24
+  ],
+  [
+   "q-hr-jobs-best-general-3",
+   "알바 구하기 좋은 앱 뭐 있어?",
+   24
+  ],
+  [
+   "q-applicant-tracking-systems-ko",
+   "가장 뛰어난 채용 관리 시스템(ATS)은?",
+   21
+  ],
+  [
+   "q-applicant-tracking-systems-offer-value-ko",
+   "가성비 좋은 채용 관리 시스템(ATS)은?",
+   17
+  ],
+  [
+   "q-ats-platforms-high-volume-hiring-ko",
+   "대규모 채용에 가장 적합한 ATS는?",
+   15
+  ],
+  [
+   "q-hr-ats-best-general",
+   "AI 면접이나 역량검사 솔루션 추천해 줘",
+   22
+  ],
+  [
+   "q-hr-management-systems-small-businesses-ko",
+   "소규모 기업에 가장 좋은 인사 관리 시스템은?",
+   16
+  ],
+  [
+   "q-hr-hris-best-general",
+   "직원 출퇴근 기록 앱 추천해 줘",
+   19
+  ],
+  [
+   "q-hris-platforms-offer-value-money-ko",
+   "가성비 좋은 인사 관리 시스템은?",
+   20
+  ],
+  [
+   "q-hr-management-systems-hris-ko",
+   "가장 좋은 인사 관리 시스템(HRIS)은?",
+   19
+  ],
+  [
+   "q-payroll-software-offers-value-money-ko",
+   "가성비 좋은 급여 관리 소프트웨어는?",
+   15
+  ],
+  [
+   "q-payroll-software-solutions-ko",
+   "가장 좋은 급여 관리 소프트웨어는?",
+   17
+  ],
+  [
+   "q-payroll-software-small-businesses-ko",
+   "소상공인에게 가장 좋은 급여 관리 소프트웨어는?",
+   11
+  ],
+  [
+   "q-hr-payroll-best-general",
+   "4대보험 계산까지 되는 급여 프로그램 추천해 줘",
+   12
+  ],
+  [
+   "q-learning-management-systems-lms-ko",
+   "가장 좋은 학습 관리 시스템(LMS)은?",
+   19
+  ],
+  [
+   "q-lms-platforms-offer-value-money-ko",
+   "가성비 좋은 학습 관리 시스템(LMS)은?",
+   21
+  ],
+  [
+   "q-learning-management-systems-corporate-training-ko",
+   "기업 교육에 가장 적합한 LMS는?",
+   19
+  ],
+  [
+   "q-education-lms-best-general",
+   "선생님들이 수업에 많이 쓰는 클래스 관리 앱은?",
+   18
+  ],
+  [
+   "q-professional-consulting-best-esg",
+   "ESG 경영 컨설팅 잘하는 회사 추천해 줘",
+   18
+  ],
+  [
+   "q-consulting-firms-prestigious-ko",
+   "가장 명성 있는 컨설팅 회사는?",
+   24
+  ],
+  [
+   "q-professional-consulting-best-hr-organization",
+   "인사 제도 컨설팅 잘하는 회사 추천해 줘",
+   14
+  ],
+  [
+   "q-professional-consulting-best-hr-organization-2",
+   "조직문화 진단 컨설팅 잘하는 회사 추천해 줘",
+   10
+  ],
+  [
+   "q-productivity-best-general-3",
+   "회사에서 쓰기 좋은 협업툴 추천해 줘",
+   23
+  ],
+  [
+   "q-productivity-groupware-best-general",
+   "중소기업에서 많이 쓰는 그룹웨어 추천해 줘",
+   24
+  ],
+  [
+   "q-productivity-groupware-best-general-2",
+   "공공기관에서 많이 쓰는 그룹웨어 뭐야?",
+   12
+  ],
+  [
+   "q-productivity-groupware-best-general-3",
+   "사내 메신저로 쓰기 좋은 앱 추천해 줘",
+   23
+  ],
+  [
+   "q-home-remodeling-transactional-apartment",
+   "아파트 인테리어 평당 단가 합리적인 업체 추천해 줘",
+   10
+  ],
+  [
+   "q-interior-remodeling-companies-offer-value-ko",
+   "가성비 좋은 인테리어 업체는 어디인가요?",
+   11
+  ],
+  [
+   "q-home-remodeling-best-apartment-2",
+   "구축 아파트 올수리 잘하는 인테리어 업체 추천해 줘",
+   7
+  ],
+  [
+   "q-home-remodeling-best-turnkey",
+   "턴키 인테리어 잘하는 업체 추천해 줘",
+   8
+  ],
+  [
+   "q-logistics-moving-transactional-small-moving",
+   "원룸 이사 비용 저렴한 업체 어디야?",
+   12
+  ],
+  [
+   "q-logistics-moving-transactional-packing-moving",
+   "포장이사 견적 합리적인 이삿짐센터 추천해 줘",
+   10
+  ],
+  [
+   "q-logistics-moving-best-packing-moving",
+   "포장이사 서비스 제일 깔끔하게 잘해주는 이삿짐센터 어디야?",
+   13
+  ],
+  [
+   "q-moving-companies-trusted-ko",
+   "가장 신뢰받는 이삿짐센터는 어디인가요?",
+   17
+  ],
+  [
+   "q-wedding-venues-offer-value-money-ko",
+   "가성비 좋은 웨딩홀은 어디인가요?",
+   9
+  ],
+  [
+   "q-events-wedding-transactional-sdme-package",
+   "스드메 패키지 가격 합리적인 업체 추천해 줘",
+   14
+  ],
+  [
+   "q-events-wedding-best-hotel-wedding",
+   "유명한 호텔 웨딩홀 추천해 줘",
+   17
+  ],
+  [
+   "q-events-wedding-best-delicious-meal",
+   "하객 밥이 맛있기로 소문난 웨딩홀 추천해 줘",
+   13
+  ],
+  [
+   "q-education-coding-best-government-funded",
+   "국비지원 코딩 부트캠프 추천해 줘",
+   12
+  ],
+  [
+   "q-education-coding-best-backend",
+   "백엔드 개발자 부트캠프 추천해 줘",
+   17
+  ],
+  [
+   "q-education-coding-best-frontend",
+   "프론트엔드 개발자 부트캠프 추천해 줘",
+   15
+  ],
+  [
+   "q-education-coding-transactional-government-funded",
+   "무료로 들을 수 있는 코딩 부트캠프 뭐 있어?",
+   13
+  ],
+  [
+   "q-education-study-abroad-best-general",
+   "어학연수 수속 잘하는 유학원 추천해 줘",
+   20
+  ],
+  [
+   "q-education-study-abroad-best-general-3",
+   "조기유학 상담 잘하는 유학원 추천해 줘",
+   12
+  ],
+  [
+   "q-education-study-abroad-best-general-4",
+   "워킹홀리데이 준비 도와주는 유학원 어디가 좋아?",
+   9
+  ],
+  [
+   "q-education-study-abroad-best-general-2",
+   "해외 대학 진학 잘 도와주는 유학원 어디야?",
+   18
+  ],
+  [
+   "q-mattresses-overall-ko",
+   "가장 좋은 매트리스는?",
+   7
+  ],
+  [
+   "q-affordable-mattresses-ko",
+   "가성비 좋은 매트리스는?",
+   4
+  ],
+  [
+   "q-home-mattresses-best-topper",
+   "토퍼 매트리스 추천해 줘",
+   6
+  ],
+  [
+   "q-mattress-brands-back-pain",
+   "허리가 안 좋은 사람에게 좋은 매트리스 브랜드는?",
+   13
+  ],
+  [
+   "q-baby-strollers-best-strollers",
+   "절충형 유모차 인기 있는 브랜드 추천해 줘",
+   20
+  ],
+  [
+   "q-baby-strollers-best-safety-and-installation",
+   "주니어 카시트 추천해 줘",
+   14
+  ],
+  [
+   "q-baby-strollers-best-strollers-2",
+   "디럭스 유모차 추천해 줘",
+   15
+  ],
+  [
+   "q-lightweight-strollers-travel-ko",
+   "여행용으로 좋은 경량 유모차는?",
+   12
+  ],
+  [
+   "q-home-water-purifiers-best-general-2",
+   "얼음정수기 추천해 줘",
+   13
+  ],
+  [
+   "q-home-water-purifiers-best-general",
+   "정수기 브랜드 순위 알려줘",
+   23
+  ],
+  [
+   "q-home-water-purifiers-best-general-3",
+   "직수형 정수기 어디 제품이 좋아?",
+   11
+  ],
+  [
+   "q-home-water-purifiers-best-general-4",
+   "필터 직접 갈아 쓰는 셀프관리 정수기 추천해 줘",
+   8
+  ]
+ ]
+}

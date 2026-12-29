@@ -1,0 +1,187 @@
+/* 두 번째 대답: 질문 화면. 붙여 넣은 글은 서버로 보내지 않는다. */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const norm = (s) => s.toLowerCase().replace(/\([^)]*\)/g, "").replace(/[\s·.,'"’“”\-_/&]/g, "");
+  const box = $("#data");
+  const pick = $("#pick");
+  if (pick) { // 첫 화면
+    $("#start").addEventListener("submit", (e) => {
+      e.preventDefault();
+      sessionStorage.setItem("answer", $("#answer").value);
+      location.href = `${pick.value}/#run`;
+    });
+    $("#sample").addEventListener("click", () => {
+      sessionStorage.setItem("answer", "\u0000sample");
+      location.href = `${pick.value}/#run`;
+    });
+    // 붙여 넣은 답에 든 이름으로 가장 가까운 질문을 골라 준다
+    let index = null, wait = 0;
+    $("#answer").addEventListener("input", (e) => {
+      clearTimeout(wait);
+      wait = setTimeout(async () => {
+        const t = norm(e.target.value), note = $("#guess");
+        note.textContent = "";
+        if (t.length < 4) return;
+        try { index = index || (await (await fetch("names.json")).json()); } catch { return; }
+        let best = "", top = 1;
+        for (const [q, ns] of Object.entries(index)) {
+          const n = ns.filter((k) => t.includes(k)).length;
+          if (n > top) { top = n; best = q; }
+        }
+        if (!best) return;
+        pick.value = `q/${best}`;
+        note.textContent = `받은 답의 이름 ${top}개가 나온 질문으로 골랐습니다. 다르면 바꿔 주세요.`;
+      }, 300);
+    });
+    return;
+  }
+  if (!box) return;
+  let D = JSON.parse(box.textContent);
+  const ENTITY = "https://www.genrank.com/ko-kr/e/";
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const S = ["M3 4H21", "M12 4V20", "M12 11H19", "M6 10V20", "M2 20H22"];
+  const marks = (n) => {
+    let h = "";
+    for (let i = 0; i < n; i += 5) h += `<svg viewBox="0 0 24 24" aria-hidden="true">${S.slice(0, Math.min(5, n - i)).map((d) => `<path d="${d}"/>`).join("")}</svg>`;
+    return h;
+  };
+  const day = (w) => { const [, m, d] = w.split("-"); return `${+m}월 ${+d}일 주`; };
+  const pool = () => D.answers.filter((a) => a !== (mine && mine.self));
+  const counts = () => { const c = {}; pool().forEach((a) => new Set(a.n).forEach((i) => (c[i] = (c[i] || 0) + 1))); return c; };
+
+  /* 답에서 이름 찾기 */
+  function read(text) {
+    const t = norm(text);
+    const hit = D.names.map((x, i) => [i, norm(x[1])]).filter(([, k]) => k.length > 1 && t.includes(k));
+    // 더 긴 이름 안에 든 짧은 이름은 뺀다
+    const found = hit.filter(([i, k]) => !hit.some(([j, l]) => j !== i && l.length > k.length && l.includes(k) && t.split(l).join("").indexOf(k) < 0)).map(([i]) => i);
+    const known = hit.map(([, k]) => k);
+    const extra = new Set();
+    const add = (s) => {
+      s = s.replace(/[*#`:]/g, "").replace(/\s+/g, " ").trim();
+      const k = norm(s);
+      if (k.length < 2 || s.length > 24 || /[다요까][.?!]?$/.test(s)) return;
+      if (!known.some((x) => k.includes(x) || x.includes(k))) extra.add(s);
+    };
+    for (const m of text.matchAll(/^\s*(?:\d+[.)]|[-*•])\s+\**([^\n:*(,]{2,30})/gm)) add(m[1]);
+    const bare = text.trim();
+    if (!extra.size && !found.length && bare.length < 200) bare.split(/[\n,]/).forEach(add);
+    return { found, extra: [...extra] };
+  }
+
+  const out = $("#result"), now = $("#now"), list = $("#mine"), say = $("#verdict"), after = $("#after");
+  let mine = null, timer = 0;
+  function row(name, slug, n, final) {
+    const T = pool().length;
+    const link = slug ? `<a href="${ENTITY}${encodeURIComponent(slug)}">${esc(name)}</a>` : esc(name);
+    let next = "";
+    if (final && !slug) next = `<div class="next"><button type="button" class="rm" data-x="${esc(name)}">이름이 아니면 빼기</button></div>`;
+    return `<li class="${final && !n ? "zero" : ""}"><div class="name">${link}</div><div class="marks">${marks(n)}</div><div class="cnt">${T}번 중 ${n}번</div>${next}</li>`;
+  }
+  function draw(c, final) {
+    const rows = mine.found.map((i) => [D.names[i][1], D.names[i][0], c[i] || 0]).concat(mine.extra.map((s) => [s, "", 0]));
+    if (final) rows.sort((a, b) => b[2] - a[2]);
+    list.innerHTML = rows.map((r) => row(...r, final)).join("");
+  }
+  function finish() {
+    const c = counts(), T = pool().length, all = mine.found.length + mine.extra.length;
+    const keep = mine.found.filter((i) => c[i] >= T / 2);
+    draw(c, true);
+    now.textContent = "";
+    say.innerHTML = keep.length
+      ? `이름 ${all}개 가운데 <em>${keep.length}개</em>가 다시 물은 답의 절반 이상에서 나왔습니다.`
+      : `다시 물은 답의 절반 이상에서 나온 이름은 <em>하나도 없습니다.</em>`;
+    const have = new Set(mine.found);
+    const miss = Object.entries(c).filter(([i, n]) => !have.has(+i) && n >= Math.max(3, T / 4)).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    $("#missed").innerHTML = miss.length
+      ? `<h3>받은 답에는 없지만 여러 번 나온 이름</h3><ul class="tally">${miss.map(([i, n]) => row(D.names[i][1], D.names[i][0], n, true)).join("")}</ul>` : "";
+    const seen = new Map();
+    mine.found.filter((i) => c[i]).sort((a, b) => c[b] - c[a]).forEach((i) => (D.cites[D.names[i][0]] || []).forEach((x) => /^https?:/.test(x[0]) && seen.set(x[0], x)));
+    const pages = [...seen.values()].slice(0, 5);
+    $("#pages").innerHTML = pages.length
+      ? `<h3>이 이름을 말한 답이 참고한 페이지</h3><ul class="qs">${pages.map((x) => `<li><a href="${esc(x[0])}" rel="nofollow noopener">${esc(x[1])}</a><small>${esc(x[2])}</small></li>`).join("")}</ul>` : "";
+    after.hidden = false;
+  }
+  function run(text) {
+    clearInterval(timer);
+    let intro = "";
+    if (text === "\u0000sample") {
+      const ok = D.answers.filter((a) => a.n.length > 2);
+      const a = ok[Math.floor(Math.random() * ok.length)];
+      if (!a) return;
+      text = a.n.map((i) => D.names[i][1]).join("\n");
+      $("#answer").value = text;
+      mine = { found: [...new Set(a.n)], extra: [], self: a };
+      intro = `${day(a.w)}에 ${D.models[a.m]}가 실제로 낸 답에서 이름만 가져왔습니다. 이 답을 뺀 나머지 ${pool().length}개와 대조합니다.`;
+    } else mine = read(text);
+    out.hidden = false; after.hidden = true; $("#missed").innerHTML = ""; $("#intro").textContent = intro;
+    if (!mine.found.length && !mine.extra.length) {
+      say.textContent = "붙여 넣은 글에서 이름을 찾지 못했습니다.";
+      now.textContent = "업체나 제품 이름을 한 줄에 하나씩 적어 주세요."; list.innerHTML = "";
+      return;
+    }
+    say.textContent = "같은 질문을 다시 물어보는 중입니다.";
+    out.scrollIntoView({ block: "start" });
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) return finish();
+    const c = {}, P = pool(); let k = 0;
+    draw(c, false);
+    timer = setInterval(() => {
+      const a = P[k++];
+      if (!a) { clearInterval(timer); return finish(); }
+      new Set(a.n).forEach((i) => (c[i] = (c[i] || 0) + 1));
+      now.innerHTML = `<b>${k}번째 답</b> ${day(a.w)}, ${esc(D.models[a.m])}<br>${a.n.length ? a.n.slice(0, 5).map((i) => esc(D.names[i][1])).join(", ") : "이름을 하나도 말하지 않았습니다."}`;
+      draw(c, false);
+    }, 230);
+  }
+  $("#ask").addEventListener("submit", (e) => { e.preventDefault(); run($("#answer").value); });
+  $("#sample").addEventListener("click", () => run("\u0000sample"));
+  list.addEventListener("click", (e) => {
+    const x = e.target.dataset && e.target.dataset.x;
+    if (x !== undefined) { mine.extra = mine.extra.filter((s) => s !== x); mine.found.length + mine.extra.length ? finish() : (out.hidden = true); }
+  });
+
+  /* 다음 행동 */
+  const memo = () => {
+    const c = counts(), T = pool().length;
+    const l = mine.found.map((i) => [D.names[i][1], c[i] || 0]).concat(mine.extra.map((s) => [s, 0])).sort((a, b) => b[1] - a[1]);
+    return `${D.text}\n같은 질문을 다시 물은 답 ${T}개 가운데 나온 횟수\n${l.map(([n, v]) => `${n}: ${v}번`).join("\n")}\n출처 GenRank.com, ${D.weeks[0]} 주까지의 측정\n${location.href.split("#")[0]}`;
+  };
+  $("#copy").addEventListener("click", async (e) => {
+    try { await navigator.clipboard.writeText(memo()); e.target.textContent = "복사했습니다"; }
+    catch { e.target.textContent = "복사하지 못했습니다"; }
+    setTimeout(() => (e.target.textContent = "결과를 글로 복사"), 2500);
+  });
+  $("#ics").addEventListener("click", () => {
+    const d = new Date(D.weeks[0] + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 8);
+    while (d < new Date()) d.setUTCDate(d.getUTCDate() + 7);
+    const z = d.toISOString().slice(0, 10).replace(/-/g, "");
+    const t = (s) => s.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
+    const s = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//second-answer//KO", "BEGIN:VEVENT", `UID:${D.slug}-${z}@second-answer`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART:${z}T000000Z`, `DTEND:${z}T001000Z`, `SUMMARY:${t("다시 물어보기: " + D.text)}`, `DESCRIPTION:${t(memo())}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([s], { type: "text/calendar" })); a.download = "second-answer.ics"; a.click();
+  });
+
+  /* 서버에서 최신 주를 받아 온다. 실패하면 화면에 알린다. */
+  const live = $("#live");
+  function adopt(r) {
+    const names = [], at = {}, answers = [], cites = {}, models = {};
+    r.weeks.slice().reverse().forEach((w) => { Object.assign(models, w.models); w.answers.forEach((a) => {
+      const n = a.n.map(([s, m]) => { if (!(s in at)) { at[s] = names.length; names.push([s, m]); } 
+        a.c.forEach((c) => { const l = (cites[s] = cites[s] || []); if (l.length < 4 && !l.some((x) => x[0] === c[0])) l.push(c); }); return at[s]; });
+      answers.push({ w: w.week, m: a.m, n });
+    }); });
+    D = { ...D, names, answers, cites, models, weeks: r.weeks.map((w) => w.week) };
+  }
+  fetch(`${D.api}?q=${D.slug}`, { headers: { Authorization: `Bearer ${D.anon}` }, signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((r) => {
+      const fresh = r.weeks[0].week > D.weeks[0];
+      if (!mine && (r.weeks.length >= D.weeks.length || fresh)) adopt(r);
+      live.textContent = fresh ? `${day(D.weeks[0])} 측정이 새로 나와 답 ${D.answers.length}개로 다시 셉니다.` : `GenRank.com에서 ${day(D.weeks[0])} 측정까지 확인했습니다.`;
+    })
+    .catch(() => { live.textContent = `지금은 GenRank.com의 새 측정을 확인하지 못해, 저장해 둔 ${day(D.weeks[0])} 측정으로 셉니다.`; })
+    .finally(() => {
+      const t = sessionStorage.getItem("answer");
+      if (t !== null && location.hash === "#run") { sessionStorage.removeItem("answer"); if (t !== "\u0000sample") $("#answer").value = t; run(t); }
+    });
+})();

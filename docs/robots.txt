@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://y1208kr.github.io/second-answer/sitemap.xml
