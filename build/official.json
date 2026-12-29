@@ -1,6 +1,6 @@
 {
  "senior": {"title": "공식 조회처", "categories": ["services-care-senior", "services-care-homecare"], "links": [
-  {"name": "노인장기요양보험", "url": "https://www.longtermcare.or.kr/", "what": "민원서비스의 장기요양기관 찾기에서 기관 정보와 평가 결과를 볼 수 있습니다."},
+  {"name": "노인장기요양보험", "url": "https://www.longtermcare.or.kr/", "what": "첫 화면에서 가까운 장기요양기관을 찾아볼 수 있습니다."},
   {"name": "건강보험심사평가원 병원평가", "url": "https://www.hira.or.kr/ra/eval/getDiagEvlView.do?pgmid=HIRAA030004000100", "what": "요양병원이라면 이 안내에서 평가 결과 조회로 들어갈 수 있습니다."}]},
  "hospital": {"title": "공식 조회처", "categories": ["services-health-dental", "services-health-implant", "services-health-orthodontics", "services-health-spine", "services-health-fertility", "services-health-mental", "services-health-vision-correction", "services-health-checkup"], "links": [
   {"name": "건강보험심사평가원 병원·약국 찾기", "url": "https://www.hira.or.kr/ra/hosp/getHealthMap.do?pgmid=HIRAA030002010000", "what": "종류와 진료과목으로 병원을 찾을 수 있습니다."}]},
@@ -12,9 +12,9 @@
  "childcare": {"title": "공식 조회처", "categories": ["services-care-childcare"], "links": [
   {"name": "아이사랑 어린이집 찾기", "url": "https://www.childcare.go.kr/?menuno=166", "what": "지역과 조건으로 어린이집을 찾을 수 있습니다."}]},
  "law": {"title": "공식 조회처", "categories": ["services-legal-labor", "services-legal-workers-comp", "services-legal-divorce", "services-legal-personal-injury", "services-legal-bankruptcy"], "links": [
-  {"name": "대한변호사협회 변호사 검색", "url": "https://www.koreanbar.or.kr/pages/search/search1.asp", "what": "변호사를 이름으로 찾을 수 있습니다."}]},
+  {"name": "대한변호사협회 변호사 검색", "url": "https://www.koreanbar.or.kr/pages/search/search1.asp", "what": "성명, 전문분야, 사무소명으로 변호사를 찾을 수 있습니다."}]},
  "labor": {"title": "공식 조회처", "categories": ["services-professional-labor"], "links": [
-  {"name": "한국공인노무사회", "url": "https://www.kcplaa.or.kr/", "what": "공인노무사가 속한 단체입니다."}]},
+  {"name": "한국공인노무사회", "url": "https://www.kcplaa.or.kr/", "what": "첫 화면의 검색창에서 공인노무사를 찾을 수 있습니다."}]},
  "tax": {"title": "공식 조회처", "categories": ["services-professional-accounting"], "links": [
   {"name": "한국세무사회 세무사 찾기", "url": "https://m.kacpta.or.kr/m_2024/board/sub_search.asp?code=2&zipcode=", "what": "세무사 사무소를 찾을 수 있습니다."}]},
  "staffing": {"title": "공식 조회처", "categories": ["services-professional-staffing"], "links": [
