@@ -4,10 +4,11 @@
 사용법: python3 build/registry.py <원본 폴더>
 원본 폴더: hira/1.csv, hira/4.csv, hira/5.csv, hira/11.csv (건강보험심사평가원_전국 병의원 및 약국 현황)
           ltc.csv (국민건강보험공단_장기요양기관 평가 결과)
-결과: site/r/<번호>.json, site/r/meta.json
+결과: site/r/<번호>.json, site/r/map.json, site/r/dots.bin, site/r/meta.json
 """
 import csv, json, os, re, shutil, sys
-from collections import defaultdict
+from array import array
+from collections import Counter, defaultdict
 
 SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../site/r")
@@ -69,15 +70,44 @@ for x in rd("hira/4"):
 
 put = defaultdict(list)
 n1 = 0
+count, dots, fine, gu, mid = Counter(), set(), set(), set(), defaultdict(list)
+area = lambda a: [w for w in a.split()[1:3] if re.search(r"[시군구]$", w)]
+
+
+def xy(x):
+    """좌표를 소수 넷째 자리까지 남긴다. 바탕 지도에 쓸 점과 시군구 가운데 자리도 함께 모은다."""
+    try:
+        p = [round(float(x["좌표(X)"]), 4), round(float(x["좌표(Y)"]), 4)]
+    except ValueError:
+        return []
+    if not (124 < p[0] < 132 and 33 < p[1] < 39):
+        return []
+    a = x["주소"].split()
+    dots.add((round(p[0] * 100), round(p[1] * 100)))
+    fine.add((round(p[0] * 1000) - 124000, round(p[1] * 1000) - 33000))
+    gu.update(area(x["주소"]))
+    for n in range(2, 4):
+        mid[" ".join(a[:n])].append(p)
+    return p
+
+
 for x in rd("hira/1"):
     i, name = x["암호화요양기호"], x["요양기관명"].strip()
     s = sorted(spec.get(i, []), key=lambda t: -t[1])
     rec = ["h", name, x["종별코드명"], re.sub(r",?\s*\([^()]*\)\s*$", "", x["주소"]).strip(), x["전화번호"], x["개설일자"][:7],
-           int(x["총의사수"] or 0), s[:6], ok.get(i, []), hours.get(i, [])]
+           int(x["총의사수"] or 0), s[:6], ok.get(i, []), hours.get(i, []), xy(x), x["읍면동"].strip()]
+    count[name] += 1
     ks = aliases(name, x["종별코드명"])
     n1 += 1
     for k in ks:
         put[shard(k)].append([k, rec])
+
+
+
+def center(a):  # 요양원 자료에는 좌표가 없어서 그 시군구 의료기관들의 가운데 자리를 쓴다
+    l = mid.get(a)
+    return [round(sorted(p[i] for p in l)[len(l) // 2], 4) for i in (0, 1)] if l else []
+
 
 last = {}
 for x in rd("ltc"):
@@ -94,7 +124,8 @@ for (i, kind), x in last.items():
 for i, v in inst.items():
     v.sort(key=lambda t: t[2], reverse=True)
     x = v[0][3]
-    rec = ["l", x["장기요양기관명"].strip(), "장기요양기관", f'{x["관할시도명"]} {x["관할시군구명"]}'.strip(), "", "", 0, [t[:3] for t in v]]
+    rec = ["l", x["장기요양기관명"].strip(), "장기요양기관", f'{x["관할시도명"]} {x["관할시군구명"]}'.strip(), "", "", 0, [t[:3] for t in v], [], [], center(f'{x["관할시도명"]} {x["관할시군구명"]}'.strip()), ""]
+    gu.update(area(rec[3]))
     for k in aliases(rec[1], ""):
         put[shard(k)].append([k, rec])
 
@@ -102,5 +133,8 @@ shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)
 for s, rows in put.items():
     json.dump(rows, open(f"{OUT}/{s}.json", "w"), ensure_ascii=False, separators=(",", ":"))
-json.dump({"shards": SHARDS, "hira": n1, "ltc": len(inst), "hiraDate": "2026년 9월", "ltcDate": "2026년 6월"}, open(f"{OUT}/meta.json", "w"), ensure_ascii=False)
+json.dump({"dots": [v for d in sorted(dots) for v in d], "gu": sorted(gu)}, open(f"{OUT}/map.json", "w"), ensure_ascii=False, separators=(",", ":"))
+array("H", [v for d in sorted(fine) for v in d]).tofile(open(f"{OUT}/dots.bin", "wb"))
+dup = sum(v for v in count.values() if v > 1)  # 이름이 글자까지 똑같은 곳이 또 있는 의료기관 수
+json.dump({"shards": SHARDS, "dup": dup, "hira": n1, "ltc": len(inst), "hiraDate": "2026년 9월", "ltcDate": "2026년 6월"}, open(f"{OUT}/meta.json", "w"), ensure_ascii=False)
 print(n1, len(inst), len(put), sum(os.path.getsize(f"{OUT}/{f}") for f in os.listdir(OUT)) // 1024, "KB", max(os.path.getsize(f"{OUT}/{f}") for f in os.listdir(OUT)) // 1024, "KB max")

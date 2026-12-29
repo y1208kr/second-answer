@@ -33,7 +33,7 @@
   function narrow(name, hit) {
     if (hit.length < 2) return hit;
     for (const w of name.match(PLACE) || []) {
-      const l = hit.filter((r) => r[3].includes(w) && !r[1].includes(w));
+      const l = hit.filter((r) => (w === "광주" ? /광주\S* \S+구( |$)/.test(r[3]) : r[3].includes(w)) && !r[1].includes(w));
       if (l.length) hit = l;
     }
     return hit;
@@ -46,7 +46,7 @@
         const rows = (await load(shard(k))) || [];
         const seen = new Set();
         const hit = rows.filter((r) => r[0] === k).map((r) => r[1]).filter((r) => { const id = r[1] + r[3] + r[4]; return !seen.has(id) && seen.add(id); });
-        if (hit.length) return { how, hit: narrow(name, hit), all: hit.length };
+        if (hit.length) return { how, hit: narrow(name, hit), pool: hit };
       }
     }
     return { how: "none", hit: [] };

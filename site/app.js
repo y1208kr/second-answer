@@ -3,11 +3,11 @@
   const $ = (s, r = document) => r.querySelector(s);
   const norm = (s) => s.toLowerCase().replace(/\([^)]*\)/g, "").replace(/[\s·.,'"’“”\-_/&]/g, "");
   const day = (w) => { const [, m, d] = w.split("-"); return `${+m}월 ${+d}일 주`; };
+  const ENTITY = "https://www.genrank.com/ko-kr/e/";
   const box = $("#data");
   if ($("#start")) return home();
   if (!box) return;
   let D = JSON.parse(box.textContent);
-  const ENTITY = "https://www.genrank.com/ko-kr/e/";
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const S = ["M3 4H21", "M12 4V20", "M12 11H19", "M6 10V20", "M2 20H22"];
   const marks = (n) => {
@@ -167,32 +167,50 @@
     const C = window.Check, area = $("#answer"), list = $("#found"), say = $("#say"), also = $("#also");
     let index = null;
     const names = async () => (index = index || (await fetch("names.json").then((r) => (r.ok ? r.json() : Promise.reject()))));
+    // 이름이 적힌 줄부터 다음 이름이 나오기 전까지를 그 이름의 단서로 본다
+    const around = (text, n, all) => {
+      const L = text.split("\n"), K = Match.key, at = L.findIndex((x) => K(x).includes(K(n)));
+      if (at < 0) return text;
+      let to = at + 1;
+      while (to < L.length && !all.some((m) => m !== n && K(L[to]).includes(K(m)))) to++;
+      return L.slice(at, to).join("\n");
+    };
     async function go(text) {
-      $("#example").hidden = true; $("#out").hidden = false;
       say.textContent = "추천받은 이름을 찾고 있습니다."; list.innerHTML = also.innerHTML = "";
       let idx = { q: {} };
       try { idx = await names(); } catch { /* 이름 목록이 없어도 정부 자료는 찾는다 */ }
-      const known = [...new Set(Object.values(idx.q).flatMap(([, l]) => l.map((x) => x[0])))];
-      const got = C.names(text, known);
+      const slug = {};
+      Object.values(idx.q).forEach(([, l]) => l.forEach((x) => (slug[x[0]] = x[2])));
+      const got = C.names(text, Object.keys(slug));
+      const fin = $("#finder");
       if (!got.length) {
-        say.textContent = "붙여 넣은 글에서 병원이나 요양원 이름을 찾지 못했습니다.";
+        fin.classList.add("off");
+        say.textContent = text.trim() ? "적으신 글에서 병원이나 요양원 이름을 찾지 못했습니다." : "추천받은 이름을 먼저 적어 주세요.";
         also.innerHTML = '<p>이름만 한 줄에 하나씩 적어 보세요. 노무사나 이사 업체처럼 다른 분야라면 <a href="c/">분야별로 보기</a>에서 확인할 수 있습니다.</p>';
-        $("#out").scrollIntoView({ block: "start" });
         return;
       }
-      list.innerHTML = got.map((n) => `<li><div class="name">${C.esc(n)}</div><div class="reg"></div></li>`).join("");
-      $("#out").scrollIntoView({ block: "start" });
+      list.innerHTML = got.map((n) => `<li><div class="name">${C.esc(n)}</div><div class="reg"></div>${slug[n] ? `<p class="fine gr"><a href="${ENTITY}${encodeURIComponent(slug[n])}">GenRank.com에서 이 이름이 나온 질문 보기</a></p>` : ""}</li>`).join("");
       const r = await Promise.all([...list.children].map((li, i) => C.fill(li, got[i])));
-      const ok = r.filter((f) => f && f.how !== "none"), many = ok.filter((f) => f.hit.length > 1).length;
+      const ok = r.filter((f) => f && f.how !== "none"), many = got.filter((_, i) => r[i] && r[i].pool && r[i].pool.length > 1);
       say.innerHTML = r.some((f) => !f) ? "정부 자료를 다 불러오지 못했습니다. 아래에서 다시 불러와 주세요."
-        : `추천받은 ${got.length}곳 중 <em>${ok.length}곳</em>을 정부 자료에서 찾았습니다.${many ? ` ${many}곳은 같은 이름이 여러 군데 있습니다.` : ""}`;
+        : !ok.length ? "정부 자료에서 같은 이름을 찾지 못했습니다."
+        : many.length ? `추천받은 ${got.length}곳 중 <em>${many.length}곳</em>은 이름만으로 어디인지 알 수 없습니다.`
+        : `추천받은 ${got.length}곳 중 ${ok.length}곳을 정부 자료에서 찾았습니다.`;
+      list.querySelectorAll(".which").forEach((a) => { const n = a.closest("li").querySelector(".name").textContent; a.onclick = (e) => { e.preventDefault(); Finder.open(n, around(text, n, got)); Finder.seek(); }; });
+      if (many.length) await Finder.open(many[0], around(text, many[0], got)); else { fin.classList.add("off"); $("#out").scrollIntoView({ block: "start" }); }
+      if (many.length) Finder.seek();
       let best = "", top = 0; // 이 답과 가장 가까운 질문
       for (const [q, [, l]] of Object.entries(idx.q)) { const n = l.filter((x) => got.includes(x[0])).length; if (n > top) { top = n; best = q; } }
-      if (best) {
+      if (best && got.length > 2) {
         also.innerHTML = `<h3>AI가 다시 물어도 같은 곳을 말할까요?</h3><p>&ldquo;${C.esc(idx.q[best][0])}&rdquo;라는 질문에 여러 AI가 4주 동안 낸 답과 견주어 볼 수 있습니다.</p><p><a href="q/${best}/#run" id="more">추천받은 이름이 몇 번 나왔는지 보기</a></p>`;
         $("#more").addEventListener("click", () => sessionStorage.setItem("answer", text));
       }
     }
+    Finder.setup();
+    const first = document.querySelectorAll("#tries button");
+    first.forEach((b) => (b.onclick = () => { first.forEach((x) => x.setAttribute("aria-pressed", x === b)); Finder.open(b.dataset.n); }));
+    const want = new URLSearchParams(location.search).get("n");
+    if (want) { area.value = want; go(want); } else Finder.open(first[0].dataset.n);
     $("#start").addEventListener("submit", (e) => { e.preventDefault(); go(area.value); });
     $("#sample").addEventListener("click", () => { area.value = $("#sampletext").textContent; go(area.value); });
     const draw = async () => {

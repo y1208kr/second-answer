@@ -23,6 +23,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 textarea{min-height:150px;resize:vertical;line-height:1.6}
 button{font:600 17px/1.2 "IBM Plex Sans KR",sans-serif;cursor:pointer;min-height:48px;border-radius:0}
 .go{background:var(--seal);color:#fff;border:0;padding:15px 24px}
+button:disabled{opacity:.5;cursor:default}
 .go:hover{background:#a92812}
 .alt{background:none;border:0;padding:12px 0;color:var(--link);text-decoration:underline;text-underline-offset:4px;font-weight:500}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin:16px 0 8px}
@@ -85,3 +86,35 @@ details{margin-top:14px}summary{cursor:pointer;padding:10px 0;font-weight:600}
 .same li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
 .same .name{font-size:19px}.same b{font:700 24px "Hahmlet",serif;color:var(--seal);white-space:nowrap}
 @media(max-width:699px){.top{padding-bottom:26px}}
+/* 같은 이름 가운데 한 곳 찾기 */
+.wide{max-width:1120px}
+.wide .first{max-width:760px}
+.first textarea{min-height:0}
+#say:empty{display:none}
+.tries{border-top:1px solid var(--line);margin-top:22px;padding-top:12px}
+.tries{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+.tries button{background:none;border:0;border-bottom:2px solid transparent;padding:0;min-height:44px;font-weight:500;color:var(--link)}
+.tries button[aria-pressed=true]{color:var(--ink);border-color:var(--seal);font-weight:600}
+.tries .fine{flex-basis:100%}
+.mapbox{position:relative;margin:4px -20px 0;overflow:hidden}
+.mapbox canvas{display:block;width:100%;height:min(112vw,62vh);min-height:330px}
+.num{position:absolute;right:20px;top:6px;margin:0;font:700 24px "Hahmlet",serif;color:var(--seal);text-align:right;line-height:1}
+.num b{font-size:clamp(62px,19vw,104px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#clues{position:absolute;left:20px;bottom:8px;margin:0;padding:0;list-style:none;font-size:15px;line-height:1.5}
+#clues li{background:var(--paper);padding:1px 6px 1px 0;width:max-content;max-width:88vw}
+#clues b{color:var(--seal)}
+.talk h2{margin-top:14px;text-wrap:balance}.talk h2 em{font-style:normal;color:var(--seal)}
+.told{font-size:18px}.told strong{color:var(--seal);font-weight:600}
+.quote{font:500 19px/1.6 "Hahmlet",serif;margin:0;padding:2px 0}
+.talk h3,.talk label{font:600 17px/1.5 "IBM Plex Sans KR",sans-serif;letter-spacing:0;margin:20px 0 6px}
+.talk .fine .alt{font-size:14.5px;padding:0;min-height:44px;margin-right:12px}
+.who{font:700 21px/1.4 "Hahmlet",serif}
+#place{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 0;margin:14px 0}
+#place .call{background:var(--seal);color:#fff;text-decoration:none;padding:0 18px}
+.regions{display:flex;flex-wrap:wrap;gap:0 18px}
+.regions button,.pick button{background:none;border:0;padding:0;color:var(--link);font-weight:500;font-size:16px;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.regions b,.pick b{color:var(--seal)}
+.pick{list-style:none;margin:0;padding:0}.pick li{border-bottom:1px solid var(--line)}.pick button{width:100%;padding:8px 0;line-height:1.45}
+.gr{margin:4px 0 0}
+#finder.off .mapbox,#finder.off .talk{display:none}
+@media(min-width:900px){#finder{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:56px;align-items:start;grid-auto-rows:min-content}#finder>*{grid-column:1}#finder .mapbox{grid-column:2;grid-row:1/span 5;position:sticky;top:0;margin:-30px 0 0}.mapbox canvas{height:min(700px,96vh)}.first h1{font-size:44px}.num{right:0}#clues{left:0}}
