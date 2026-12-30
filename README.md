@@ -6,6 +6,7 @@ AI에게 병원을 추천받은 사람이, 그 병원이 사는 곳에서 가까
 좋은 병원인지 판정하는 앱은 아닙니다.
 
 - 주소: https://y1208kr.github.io/second-answer/
+- 시연 영상(46초): https://www.youtube.com/watch?v=j-87AZVgmVY
 - 자료: [GenRank.com](https://www.genrank.com/ko-kr), 건강보험심사평가원, 국민건강보험공단
 
 | 강릉시에서 본 AI의 답 | 받은 답을 확인한 결과 | 이름이 같은 72곳에서 한 곳 찾기 |
