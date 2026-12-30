@@ -194,6 +194,7 @@
       const ok = r.filter((f) => f && f.how !== "none"), many = got.filter((_, i) => r[i] && r[i].pool && r[i].pool.length > 1);
       say.innerHTML = r.some((f) => !f) ? "정부 자료를 다 불러오지 못했습니다. 아래에서 다시 불러와 주세요."
         : !ok.length ? "정부 자료에서 같은 이름을 찾지 못했습니다."
+        : many.length && got.length === 1 ? "이름만으로는 어느 곳인지 알 수 없습니다."
         : many.length ? `추천받은 ${got.length}곳 중 <em>${many.length}곳</em>은 이름만으로 어디인지 알 수 없습니다.`
         : `추천받은 ${got.length}곳 중 ${ok.length}곳을 정부 자료에서 찾았습니다.`;
       list.querySelectorAll(".which").forEach((a) => { const n = a.closest("li").querySelector(".name").textContent; a.onclick = (e) => { e.preventDefault(); Finder.open(n, around(text, n, got), true); Finder.seek(); }; });
