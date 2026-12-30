@@ -196,8 +196,8 @@
         : !ok.length ? "정부 자료에서 같은 이름을 찾지 못했습니다."
         : many.length ? `추천받은 ${got.length}곳 중 <em>${many.length}곳</em>은 이름만으로 어디인지 알 수 없습니다.`
         : `추천받은 ${got.length}곳 중 ${ok.length}곳을 정부 자료에서 찾았습니다.`;
-      list.querySelectorAll(".which").forEach((a) => { const n = a.closest("li").querySelector(".name").textContent; a.onclick = (e) => { e.preventDefault(); Finder.open(n, around(text, n, got)); Finder.seek(); }; });
-      if (many.length) await Finder.open(many[0], around(text, many[0], got)); else { fin.classList.add("off"); $("#out").scrollIntoView({ block: "start" }); }
+      list.querySelectorAll(".which").forEach((a) => { const n = a.closest("li").querySelector(".name").textContent; a.onclick = (e) => { e.preventDefault(); Finder.open(n, around(text, n, got), true); Finder.seek(); }; });
+      if (many.length) await Finder.open(many[0], around(text, many[0], got), true); else { fin.classList.add("off"); $("#out").scrollIntoView({ block: "start" }); }
       if (many.length) Finder.seek();
       let best = "", top = 0; // 이 답과 가장 가까운 질문
       for (const [q, [, l]] of Object.entries(idx.q)) { const n = l.filter((x) => got.includes(x[0])).length; if (n > top) { top = n; best = q; } }
@@ -209,8 +209,8 @@
     Finder.setup();
     const first = document.querySelectorAll("#tries button");
     first.forEach((b) => (b.onclick = () => { first.forEach((x) => x.setAttribute("aria-pressed", x === b)); Finder.open(b.dataset.n); }));
-    const want = new URLSearchParams(location.search).get("n");
-    if (want) { area.value = want; go(want); } else Finder.open(first[0].dataset.n);
+    const query = new URLSearchParams(location.search), want = query.get("n"), week = query.get("t");
+    if (week) { first.forEach((x) => x.setAttribute("aria-pressed", x.dataset.n === week)); Finder.open(week); Finder.seek(); } else if (want) { area.value = want; go(want); } else if (first[0]) Finder.open(first[0].dataset.n);
     $("#start").addEventListener("submit", (e) => { e.preventDefault(); go(area.value); });
     $("#sample").addEventListener("click", () => { area.value = $("#sampletext").textContent; go(area.value); });
     const draw = async () => {

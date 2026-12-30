@@ -19,6 +19,8 @@ API, ANON = cfg["api"], cfg["anon"]
 MATCH = json.load(open(f"{HERE}/match.json"))  # build/stats.js가 만든 정부 자료 대조 결과
 META = json.load(open(f"{HERE}/../site/r/meta.json"))
 REG = set(MATCH["categories"])
+CONF = json.load(open(f"{HERE}/confirmed.json"))
+TRACE = json.load(open(f"{HERE}/source.json"))  # build/source.js가 만든, AI가 참고한 페이지의 지역 기록
 
 
 def reg_lines(r):  # site/check.js의 lines와 같다
@@ -255,7 +257,7 @@ for c in cats:
     groups.setdefault(c["group"], []).append(c)
 body = "<h1>AI에게 무엇을 물어보셨나요?</h1><p class=\"lead\">한 번 정하면 바꾸기 어려운 계약과 구매만 모았습니다.</p>" + "".join(
     f'<section><h2>{e(g)}</h2><ul class="qs">' + "".join(f'<li><a href="{c["key"]}/">{e(c["name"])}</a><small>{e(Q[c["questions"][0]]["text"])}</small></li>' for c in cs) + "</ul></section>" for g, cs in groups.items())
-page("c/", "분야별로 보기 | 두 번째 대답", "요양원, 산후조리원, 노무사, 이사 업체처럼 한 번 정하면 바꾸기 어려운 곳을 AI에게 추천받았다면, 그 이름이 또 나오는지 분야별로 확인해 보세요.", body)
+page("c/", "분야별로 보기 | 두 번째 대답", "요양원, 산후조리원, 노무사, 이사 업체처럼 한 번 정하면 바꾸기 어려운 곳을 AI에게 추천받았다면, 그 이름이 또 나오는지 분야별로 확인해 보세요.", body, og="list")
 
 # 이름 페이지
 for (s, n), v in brands.items():
@@ -298,7 +300,7 @@ orth = [places[r[0]] for r in MATCH["categories"]["services-health-orthodontics"
 orth = [m["hit"][0] for m in orth if m["n"] == 1 and m["hit"][0][0] == "h"]
 orth_yes = sum(1 for r in orth if any("교정" in t[0] for t in r[7]))
 body = FIND_AI
-page("findings/ai/", f"AI 추천의 {ONE}%는 한 번만 나왔습니다 | 두 번째 대답", f"AI의 답 {answers:,}개를 세어 보니 한 번만 나온 이름이 {ONE}%였습니다. 답이 가장 많이 바뀐 분야와 잘 바뀌지 않은 분야도 볼 수 있습니다.", body, og="findings")
+page("findings/ai/", f"AI 추천의 {ONE}%는 한 번만 나왔습니다 | 두 번째 대답", f"AI의 답 {answers:,}개를 세어 보니 한 번만 나온 이름이 {ONE}%였습니다. 답이 가장 많이 바뀐 분야와 잘 바뀌지 않은 분야도 볼 수 있습니다.", body, og="once")
 
 sl = lambda l: "".join(f'<li><a class="name" href="{BASE}/?n={quote(re.sub(r" *[(].*[)]", "", n))}">{e(re.sub(r" *[(].*[)]", "", n))}</a><b>{m["n"]}곳</b></li>' for n, m in l)
 body = f"""<h1>AI가 말한 병원 이름 다섯 개 중 하나는 여러 병원이 함께 쓰는 이름입니다</h1>
@@ -311,7 +313,16 @@ body = f"""<h1>AI가 말한 병원 이름 다섯 개 중 하나는 여러 병원
 <p class="fine">AI의 답은 GenRank.com에서 받은 {day(latest)} 주까지의 4주 치입니다. 병원 자료는 건강보험심사평가원의 {META["hiraDate"]} 자료, 요양원 자료는 국민건강보험공단의 {META["ltcDate"]} 자료입니다.</p>"""
 page("findings/", f"AI가 말한 병원 이름의 {MANY}%는 같은 이름이 여러 곳 | 두 번째 대답", f"AI가 말한 병원과 요양원 이름 {len(places):,}개를 정부 자료와 맞춰 봤습니다. 이름이 바로 맞은 {len(same)}개 중 {len(many)}개는 같은 이름이 두 곳 이상이었습니다.", body, og="findings")
 
+body = f"""<h1>지역을 묻지 않았는데 AI가 참고한 지역 추천 글</h1>
+<p class="lead">GenRank.com이 AI에게 한 병원과 요양원 질문에는 지역이 들어 있지 않습니다. AI가 낸 답 {TRACE["answers"]}개 가운데 {TRACE["local"]}개는 특정 지역의 추천 글을 참고했습니다.</p>
+<p>세는 방법은 이렇습니다. AI가 참고한 페이지의 제목에 시도나 시군구 이름이 있고 &lsquo;추천&rsquo;, &lsquo;TOP&rsquo;, &lsquo;BEST&rsquo;, &lsquo;5곳&rsquo; 같은 말이 함께 있으면 지역 추천 글로 봤습니다. 제목만 보고 셌기 때문에 병원 한 곳의 후기나 홍보 글이 섞여 있을 수 있습니다.</p>
+<h2>제목의 지역으로 한 곳을 찾은 결과는 얼마나 맞을까요?</h2>
+<p>{day(CONF["day"])}에 참고한 페이지를 직접 열어 이름 {len(CONF["yes"]) + len(CONF["no"])}개를 확인했습니다. {len(CONF["yes"])}개는 그 페이지에 같은 이름이 있었고, 적힌 지역이나 주소도 이 앱이 찾은 곳과 맞았습니다. 나머지 {len(CONF["no"])}개는 페이지에서 이름을 찾지 못해 결과에서 뺐습니다.</p>""" + "".join(
+    f'<section><h2>{day(w)} 주</h2><ul class="log">' + "".join(f'<li><span>{e(x["model"])}</span><a href="{GR}/q/{x["q"]}">{e(x["text"])}</a><br>' + "<br>".join(f'{e(g)}: <a href="{e(u)}" rel="nofollow noopener">{e(t)}</a>' for t, u, g in x["pages"]) + "</li>" for x in TRACE["log"] if x["week"] == w) + "</ul></section>" for w in sorted({x["week"] for x in TRACE["log"]}, reverse=True))
+page("findings/source/", "지역을 묻지 않았는데 AI가 참고한 지역 추천 글 | 두 번째 대답", f"AI가 병원과 요양원 질문에 낸 답 {TRACE['answers']}개 가운데 {TRACE['local']}개는 특정 지역의 추천 글을 참고했습니다. 어떤 글이었는지 모두 볼 수 있습니다.", body, og="source")
+
 body = f"""<h1>이렇게 찾고 셉니다</h1>
+<h3>AI가 참고한 페이지로 한 곳을 찾는 방법</h3><p>GenRank.com에는 AI가 답할 때 참고한 페이지의 제목과 주소가 있습니다. 제목이 &lsquo;강릉 사랑니 발치 치과 추천 5곳&rsquo;처럼 한 시군구의 여러 곳을 소개하는 글이면 그 지역을 읽습니다. 같은 이름을 쓰는 곳 가운데 그 지역에 있는 곳이 하나뿐이면 그곳을 보여 줍니다. 참고한 페이지는 답 하나에 여러 개이고 어느 이름이 어느 페이지에서 나왔는지는 적혀 있지 않으니, 전화하기 전에 페이지를 열어 확인하세요. <a href="{BASE}/findings/source/">직접 확인한 결과 보기</a></p>
 <h3>정부 자료에서 찾는 방법</h3><p>붙여 넣은 글에서 병원, 치과, 요양원 이름을 뽑아 정부가 공개한 {META["hira"]:,}개 의료기관과 {META["ltc"]:,}개 장기요양기관의 이름과 맞춰 봅니다. 띄어쓰기와 괄호는 무시하고, 치과와 치과의원처럼 끝말만 다른 이름은 같은 것으로 봅니다. 지점 이름이나 지역 이름이 붙어 있으면 떼고 다시 찾습니다.</p>
 <h3>두 번째 대답으로 한 곳을 찾는 방법</h3><p>AI가 다시 해 준 답에서 시도, 시군구, 동, 도로명 주소, 전화번호를 읽습니다. 넓은 지역부터 차례로 맞춰 보고, 맞지 않는 곳을 지도에서 지웁니다. 도로명 주소나 전화번호가 맞는 곳이 있으면 그곳을 보여 주고, 정부 자료에 그 주소가 없으면 없다고 알려 줍니다. 병원 이름에 들어 있는 서울이나 강남 같은 말은 지역으로 읽지 않습니다. 가까운 순서로 볼 때 쓰는 위치는 브라우저 안에서 거리를 재는 데만 씁니다.</p>
 <h3>찾은 정보의 한계</h3><p>의료기관은 {META["hiraDate"]}, 장기요양기관은 {META["ltcDate"]}에 나온 자료입니다. 그 뒤에 옮기거나 문을 닫은 곳은 다를 수 있으니 전화로 확인하세요. 산후조리원, 동물병원, 심리상담센터는 이 자료에 없습니다. 이름이 같다고 AI가 말한 바로 그곳이라고 단정할 수는 없습니다.</p>
@@ -323,7 +334,7 @@ body = f"""<h1>이렇게 찾고 셉니다</h1>
 <h3>참고한 연구</h3><p>같은 질문을 여러 번 해서 AI의 브랜드 추천이 얼마나 달라지는지 재는 방법은 <a href="https://arxiv.org/abs/2609.04047">Żatuchin(2026)</a>의 논문에 나옵니다. 아직 동료심사를 거치지 않은 논문입니다.</p>
 <h3>자료 출처</h3><p>AI의 답은 모두 <a href="https://www.genrank.com/ko-kr">GenRank.com</a>에서 받았습니다. 매주 새 답이 나오면 서버가 한 번만 받아 저장해 두고 씁니다. 코드는 <a href="https://github.com/y1208kr/second-answer">GitHub</a>에 있습니다.</p>
 <h3>만든 방법</h3><p>코드와 문구는 Claude의 도움을 받아 만들었습니다. 글꼴은 함렛과 IBM Plex Sans KR을 썼습니다.</p>"""
-page("about/", "방법과 한계 | 두 번째 대답", "AI가 말한 곳을 정부 자료에서 어떻게 찾는지, 찾은 결과로 무엇을 알 수 없는지 설명합니다.", body)
+page("about/", "방법과 한계 | 두 번째 대답", "AI가 말한 곳을 정부 자료에서 어떻게 찾는지, 찾은 결과로 무엇을 알 수 없는지 설명합니다.", body, og="about")
 
 # 첫 화면
 wk = {}
@@ -335,58 +346,57 @@ ex = Q[cfg["example"]]
 exa = next(a for a in reversed(ex["answers"]) if sum(MATCH["names"].get(ex["names"][i][1], {}).get("n", 0) > 1 for i in a["n"]) >= 1 and len(a["n"]) >= 5)
 exn = [ex["names"][i][1] for i in exa["n"]]
 short = lambda n: re.sub(r" *[(].*[)]", "", n)
-tries, kinds = [], set()  # 분야가 다른 이름을 골라 보기로 둔다
-for n, m in top_same:
-    k = re.search(r"(치과|정형외과|안과|요양원|정신건강의학과|산부인과)", n)
-    if k and k[1] not in kinds and m["n"] > 5:
-        kinds.add(k[1])
-        tries.append((n, m["n"]))
 DUP = 100 * META["dup"] / META["hira"]
-t0, n0 = tries[0]
-tb = "".join(f'<button type="button" data-n="{e(n)}" aria-pressed="{"true" if i == 0 else "false"}">{e(short(n))}</button>' for i, (n, _) in enumerate(tries[:5]))
-# 자바스크립트 없이도 결과를 볼 수 있게, 먼저 나오는 이름의 지역별 수와 찾은 예를 HTML에 적는다
-k0 = re.sub(r"[^0-9a-z가-힣]", "", short(t0).lower())
-seen0, pool0 = set(), []
-for k, r in json.load(open(f"{HERE}/../site/r/{(ord(k0[0]) * 31 + ord(k0[1])) % 400}.json")):
-    if k == k0 and (r[1], r[3], r[4]) not in seen0:
-        seen0.add((r[1], r[3], r[4]))
-        pool0.append(r)
-assert len(pool0) == n0
-FULL = {"충청북도": "충북", "충청남도": "충남", "전라남도": "전남", "경상북도": "경북", "경상남도": "경남"}
-def SIDO(r):  # site/clue.js의 region과 같다
-    a, b = r[3].split(" ")[:2]
-    return ("광주" if b.endswith("구") else "전남") if a.startswith("전남광주") else FULL.get(a, a[:2])
-by0 = Counter(SIDO(r) for r in pool0).most_common()
-one0 = pool0[int(n0 * 0.37)]  # 화면의 예시 단추와 같은 곳
-gu0 = one0[3].split(" ")[1]
-in0 = sum(1 for r in pool0 if r[3].split(" ")[:2] == one0[3].split(" ")[:2])
-REST0 = '<div class="regions">' + "".join(f"<span>{e(k)} <b>{v}</b></span>" for k, v in by0) + "</div>"
-EX0 = f"""<section id="example"><h2>{e(short(t0))}으로 먼저 해 봤습니다</h2><p>이름만으로는 {n0}곳 중 어디인지 알 수 없었습니다. AI에게 주소를 다시 물어 &ldquo;{e(one0[3].split(",")[0])}에 있습니다&rdquo;라는 답을 받았다고 가정하고 넣어 봤습니다. {e(SIDO(one0))}에 있는 {dict(by0)[SIDO(one0)]}곳이 남았고, 그중 {e(gu0)}에 있는 곳은 {in0}곳이었습니다.</p>
-<div class="reg"><p class="who">{e(one0[1])}</p><p class="addr">{e(one0[3])}</p><dl>{"".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in reg_lines(one0))}</dl><div class="acts"><a class="call" href="tel:{re.sub(r"[^0-9]", "", one0[4])}">{e(one0[4])} 전화하기</a><a href="https://map.naver.com/p/search/{quote(one0[3].split(",")[0] + " " + one0[1])}" rel="noopener">지도에서 보기</a></div></div></section>
-"""
-body = f"""<div id="finder"><div class="first"><h1>AI가 추천한 {e(short(t0))}, 전국에 {n0}곳 있습니다</h1>
-<p class="lead">AI가 병원 이름만 알려 주고 주소는 알려 주지 않았다면 여기에서 어느 곳인지 찾아보세요. 추천받은 이름을 넣으면 같은 이름을 쓰는 곳이 지도에 모두 나옵니다. AI에게 주소를 다시 물어 그 답을 붙여 넣으면 맞지 않는 곳이 지도에서 하나씩 지워집니다.</p>
-<form id="start"><label for="answer">AI가 추천한 병원이나 요양원 이름</label><textarea id="answer" rows="2" placeholder="이름만 적어도 되고, AI의 답을 전부 붙여 넣어도 됩니다."></textarea>
-<div class="acts"><button class="go">같은 이름 찾기</button><button type="button" class="alt" id="sample">AI의 실제 답으로 해 보기</button></div></form>
+# AI가 참고한 페이지의 지역으로 한 곳을 찾은 이름. 이번 주에 나온 것을 앞에 두고, 페이지를 직접 열어 확인한 것을 먼저 고른다
+cases = {}
+for n, l in TRACE["names"].items():
+    x = sorted(l, key=lambda x: (x["week"], bool(x["ok"])))[-1]
+    if x["week"] == latest:
+        cases[short(n)] = x
+cases = sorted(cases.items(), key=lambda t: (not t[1]["ok"], t[1]["addr"].startswith("서울"), -t[1]["n"]))  # 확인한 곳, 서울 밖, 같은 이름이 많은 순서
+json.dump({short(n): sorted(l, key=lambda x: x["week"])[::-1] for n, l in TRACE["names"].items()}, open(f"{OUT}/source.json", "w"), ensure_ascii=False, separators=(",", ":"))
+if not cases:  # 이번 주에 찾은 곳이 없으면 가장 최근 것을 쓴다
+    cases = sorted(((short(n), max(l, key=lambda x: x["week"])) for n, l in TRACE["names"].items()), key=lambda t: t[1]["week"])[::-1][:5]
+h, hx = cases[0]
+nn, ro = ("은" if has_final(h) else "는"), lambda t: t + ("으로" if has_final(t) and (ord(t[-1]) - 0xAC00) % 28 != 8 else "로")
+ask = lambda x: f'<a href="{GR}/q/{x["q"]}">{e(x["text"])}</a>'
+tb = "".join(f'<button type="button" data-n="{e(n)}" aria-pressed="{"true" if i == 0 else "false"}">{e(n)}</button>' for i, (n, _) in enumerate(cases[:5]))
+def saw(x):
+    return f'이 페이지에 그 이름이 있는 것을 {day(x["ok"])}에 직접 열어 확인했습니다.' if x["ok"] else "이 페이지에 그 이름이 있는지는 아직 확인하지 못했습니다. 눌러서 확인해 보세요."
+wl = "".join(f"""<li><a class="name" href="./?t={quote(n)}">{e(n)}</a><b>{x["n"]}곳 중 {e(x["region"])}</b><p>질문 {ask(x)}<br>{e(x["model"])}의 답, {day(x["week"])} 주<br>참고한 페이지 <a href="{e(x["url"])}" rel="nofollow noopener">{e(x["title"])}</a>{"" if x["ok"] else "<br>이 페이지에 그 이름이 있는지는 아직 확인하지 못했습니다."}</p></li>""" for n, x in cases)
+cl = max(TRACE["byModel"].items(), key=lambda t: t[1][1] / max(1, t[1][0]))
+weeks4 = f'{day(min(l["week"] for l in TRACE["log"]))} 주부터 {day(latest)} 주까지'
+bm = "".join(f'<li><span class="name">{e(k)}</span><span>답 {v[0]}개 중</span><b>{v[1]}개</b></li>' for k, v in sorted(TRACE["byModel"].items(), key=lambda t: -t[1][1] / max(1, t[1][0])))
+body = f"""<div id="finder"><div class="first"><h1>AI가 추천한 {e(h)}, {hx["n"]}곳 중 어디일까요?</h1>
+<p class="lead">같은 이름이 전국에 {hx["n"]}곳 있어서 이름만으로는 알 수 없습니다. AI가 답할 때 참고한 페이지를 따라가면 어느 지역에 있는 곳인지 찾을 수 있습니다.</p>
+<form id="start"><label for="answer">내가 추천받은 병원이나 요양원 찾기</label><textarea id="answer" rows="1" placeholder="이름이나 AI의 답을 붙여 넣으세요"></textarea>
+<div class="acts"><button class="go">어느 곳인지 찾기</button><button type="button" class="alt" id="sample">AI의 실제 답으로 해 보기</button></div></form>
 <div id="sampletext" hidden>{e(chr(10).join(exn))}</div></div>
-<div class="tries" id="tries"><span class="fine">AI가 실제로 말한 이름</span>{tb}</div>
-<div class="mapbox"><canvas id="map" role="img" aria-label="같은 이름을 쓰는 곳의 위치를 표시한 지도"></canvas><p class="num"><b id="num">{n0}</b>곳</p><ol id="clues" aria-live="polite"></ol></div>
+<div class="mapbox"><canvas id="map" role="img" aria-label="같은 이름을 쓰는 곳의 위치를 표시한 지도"></canvas><p class="num"><b id="num">{hx["n"]}</b>곳</p><ol id="clues" aria-live="polite"></ol></div>
+<p class="fine" id="slow" role="status" hidden>정부 자료를 불러오는 데 시간이 걸리고 있습니다. 잠시만 기다려 주세요.</p>
+<div id="trace"><h2 id="tracehead">AI가 참고한 페이지에 지역이 적혀 있었습니다</h2>
+<p class="page" id="tracepage"><a href="{e(hx["url"])}" rel="nofollow noopener">{e(hx["title"])}</a></p>
+<dl id="tracelist"><div><dt>AI가 받은 질문</dt><dd>{ask(hx)}</dd></div><div><dt>답한 AI</dt><dd>{e(hx["model"])}, {day(hx["week"])} 주</dd></div><div><dt>찾은 곳</dt><dd>{e(hx["region"])}에 있는 {e(h)}{nn} 한 곳입니다. {e(hx["addr"])}</dd></div></dl>
+<p class="fine" id="tracesaw">{saw(hx)}</p></div>
 <p class="verdict" id="say" role="status"></p>
-<div class="talk"><h2 id="head">전국에 <em>{n0}곳</em>이 {e(short(t0))}{'이라는' if has_final(short(t0)) else '라는'} 이름을 씁니다</h2>
+<div class="talk"><h2 id="head">전국에 <em>{hx["n"]}곳</em>이 {e(h)}{'이라는' if has_final(h) else '라는'} 이름을 씁니다</h2>
 <p class="told" id="told" role="status" hidden></p><div class="reg" id="place" hidden></div>
-<div id="askback"><h3>1. AI에게 이렇게 한 번 더 물어보세요</h3><p class="quote" id="ask2">방금 추천한 {e(short(t0))}{'은' if has_final(short(t0)) else '는'} 어디에 있는 곳인가요? 도로명 주소와 전화번호를 알려 주세요.</p><button type="button" class="alt" id="copyask">문장 복사하기</button>
-<form id="narrow"><label for="second">2. AI의 두 번째 대답을 붙여 넣으세요</label><textarea id="second" rows="3" placeholder="주소나 전화번호, 지역 이름이 들어 있으면 됩니다."></textarea><div class="acts"><button class="go">추천한 곳 찾기</button></div></form>
+<div id="askback"><h3>AI에게 이렇게 한 번 더 물어보세요</h3><p class="quote" id="ask2">방금 추천한 {e(h)}{nn} 어디에 있는 곳인가요? 도로명 주소와 전화번호를 알려 주세요.</p><button type="button" class="alt" id="copyask">문장 복사하기</button>
+<form id="narrow"><label for="second">AI가 다시 해 준 답이나 참고한 페이지의 제목을 붙여 넣으세요</label><textarea id="second" rows="3" placeholder="주소나 전화번호, 지역 이름이 들어 있으면 됩니다."></textarea><div class="acts"><button class="go">추천한 곳 찾기</button></div></form>
 <p class="fine">아직 받은 답이 없다면 이 앱이 지어낸 답으로 먼저 해 보세요. <button type="button" class="alt" id="right">주소가 맞는 답</button> <button type="button" class="alt" id="false">주소가 틀린 답</button></p></div>
-<div id="rest">{REST0}</div><div class="acts"><button type="button" class="alt" id="here">지금 있는 곳에서 가까운 순서로 보기</button><button type="button" class="alt" id="undo" hidden>처음부터 다시 찾기</button></div></div></div>
-<noscript><p class="warn">같은 이름을 찾으려면 브라우저에서 자바스크립트를 켜야 합니다. <a href="findings/">같은 이름이 많은 곳</a>은 자바스크립트 없이도 볼 수 있습니다.</p></noscript>
+<div id="rest"></div><div class="acts"><button type="button" class="alt" id="here">지금 있는 곳에서 가까운 순서로 보기</button><button type="button" class="alt" id="undo" hidden>이곳이 아니라면 다시 찾기</button></div></div>
+<div class="tries" id="tries"><span class="fine">이번 주에 AI가 말한 이름으로 해 보기</span>{tb}</div></div>
+<noscript><p class="warn">다른 이름을 찾으려면 브라우저에서 자바스크립트를 켜야 합니다. <a href="findings/">같은 이름이 많은 곳</a>은 자바스크립트 없이도 볼 수 있습니다.</p></noscript>
 <div id="out"><ul class="places" id="found"></ul><div id="also"></div></div>
 <section id="saved" hidden><h2>저장한 곳</h2><p>이 목록은 지금 쓰는 브라우저에만 저장됩니다. 매주 월요일에 새 답이 들어오니, 다시 열면 AI가 이번 주에도 이 이름을 말했는지 볼 수 있습니다.</p><ul class="places" id="savedlist"></ul><div class="acts"><button type="button" class="alt" id="share">가족에게 보낼 글로 복사하기</button></div></section>
-{EX0}<section><h2>의료기관 {META["hira"]:,}곳 중 {META["dup"]:,}곳은 이름이 같은 곳이 또 있습니다</h2><p>글자까지 똑같은 이름만 세어도 전국 의료기관의 {DUP:.0f}%입니다. AI가 4주 동안 말한 병원과 요양원 이름도 정부 자료와 바로 맞은 {len(same)}개 가운데 {len(many)}개가 두 곳 이상이었습니다.</p><ul class="same">{sl(top_same[:5])}</ul><p style="margin-top:14px"><a href="findings/">같은 이름이 많은 곳 더 보기</a></p></section>
+<section><h2>이번 주에 어느 곳인지 찾은 이름</h2><p>{day(latest)} 주에 AI가 말한 이름 가운데, 참고한 페이지를 따라가 한 곳을 찾은 이름은 {len(cases)}개입니다. 이 목록은 매주 월요일에 새로 나온 답으로 바뀝니다.</p><ul class="week">{wl}</ul></section>
+<section><h2>지역을 묻지 않아도 AI는 특정 지역의 글을 참고했습니다</h2><p>GenRank.com이 AI에게 한 병원과 요양원 질문 {sum(len(CN[k]["questions"]) for k in REG if k in CN)}개에는 지역이 들어 있지 않습니다. 그런데 {e(cl[0])}{'이' if has_final(cl[0]) else '가'} 낸 답 {cl[1][0]}개 가운데 {cl[1][1]}개는 특정 지역의 추천 글을 참고한 답이었습니다. 어디에 사는지 말하지 않고 물으면 먼 지역의 병원을 추천받을 수 있습니다.</p><ul class="same models">{bm}</ul><p class="fine">{weeks4} 나온 답을 세었습니다. 출처 GenRank.com</p><p><a href="findings/source/">어떤 글이었는지 모두 보기</a></p></section>
+<section><h2>의료기관 {META["hira"]:,}곳 중 {META["dup"]:,}곳은 이름이 같은 곳이 또 있습니다</h2><p>글자까지 똑같은 이름만 세어도 전국 의료기관의 {DUP:.0f}%입니다. AI가 4주 동안 말한 병원과 요양원 이름도 정부 자료와 바로 맞은 {len(same)}개 가운데 {len(many)}개가 두 곳 이상이었습니다.</p><ul class="same">{sl(top_same[:5])}</ul><p style="margin-top:14px"><a href="findings/">같은 이름이 많은 곳 더 보기</a></p></section>
 <section><h2>좋은 병원인지는 판정하지 않습니다</h2><p>이 앱은 AI가 말한 곳이 어디인지 찾아 주고, AI가 말한 주소와 전화번호를 정부 자료와 비교해 줍니다. 진료를 잘하는지는 알려 주지 않습니다. 적은 글과 지금 있는 위치는 서버로 보내지 않습니다.</p>
 <p>노무사, 이사 업체, 산후조리원은 이 정부 자료에 없습니다. 이런 분야에서는 <a href="c/">AI가 같은 이름을 몇 번이나 말했는지</a>만 볼 수 있습니다.</p>
-<p class="fine">화면에 먼저 나온 이름은 <a href="{GR}/q/{ex["slug"]}">GenRank.com의 질문</a>에 AI가 낸 답에서 가져왔습니다. 지도의 작은 점은 모두 실제 의료기관의 위치입니다. 요양원은 자료에 시군구까지만 적혀 있어서 그 지역 가운데에 표시했습니다.</p></section>"""
-HOME = f"AI가 추천한 {short(t0)}, 전국에 {n0}곳 있습니다"
-page("", f"{HOME} | 두 번째 대답", f"AI가 병원 이름만 알려 줬다면 어느 곳인지 찾아보세요. 같은 이름을 쓰는 곳을 지도에 모두 보여 주고, AI에게 주소를 다시 물어 받은 답으로 한 곳을 찾아 줍니다.", body, check=True, wide=True,
+<p class="fine">지도의 작은 점은 모두 실제 의료기관의 위치입니다. 요양원은 자료에 시군구까지만 적혀 있어서 그 지역 가운데에 표시했습니다.</p></section>"""
+HOME = f"AI가 추천한 {h}, {hx['n']}곳 중 어디일까요?"
+page("", f"{HOME} | 두 번째 대답", f"AI가 병원 이름만 알려 줬다면 어느 곳인지 찾아보세요. 같은 이름을 쓰는 곳을 지도에 모두 보여 주고, AI가 참고한 페이지와 두 번째 대답으로 한 곳을 찾아 줍니다.", body, check=True, wide=True,
      ld={"@context": "https://schema.org", "@type": "WebApplication", "name": "두 번째 대답", "url": f"{BASE}/", "inLanguage": "ko", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}})
 
 open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(f"<url><loc>{e(quote(u, safe=':/'))}</loc><lastmod>{latest}</lastmod></url>" for u in PAGES) + "\n</urlset>\n")
@@ -394,7 +404,7 @@ open(f"{OUT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/
 open(f"{OUT}/.nojekyll", "w").close()
 json.dump({"latest": latest, "questions": len(Q), "answers": answers, "names": names, "once": once, "none": none, "week_repeat": allp,
            "categories": {c["name"]: c["pair"] for c in cats},
-           "og": [["home", HOME, 0], ["findings", f"AI가 말한 병원 이름의 {MANY}%⁠는 같은 이름이 여러 곳입니다", 0]]
+           "og": [["home", HOME, 0], ["findings", f"AI가 말한 병원 이름의 {MANY}%⁠는 같은 이름이 여러 곳입니다", 0], ["source", "지역을 묻지 않았는데 AI가 참고한 지역 추천 글", 0], ["about", "AI가 말한 병원을 이렇게 찾습니다", 0], ["list", "AI에게 무엇을 물어보셨나요?", 0], ["once", f"AI가 말한 이름의 {ONE}%⁠는 한 번만 나왔습니다", 0]]
            + [[f"c-{c['key']}", f"{c['name']}, 일주일 뒤에도 나온 이름은 {pct(c['pair'])}%", 0] for c in cats]
            + [[f"q-{s}", q["text"], q["count"].most_common(1)[0][1]] for s, q in Q.items()]}, open(f"{OUT}/../stats.json", "w"), ensure_ascii=False, indent=1)
 print(len(PAGES), "pages", len(Q), "questions", latest, "once", ONE, "repeat", pct(allp))

@@ -5,7 +5,7 @@
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, still ? 0 : ms));
   const josa = (s, a, b) => { const c = s.charCodeAt(s.length - 1) - 0xac00; return c >= 0 && c < 11172 ? s + (c % 28 ? a : b) : `${s}${b}`; };
-  let map = null, cv, g, name = "", list = [], left = [], near = null, view = FULL, glow = [], raf = 0, turn = 0;
+  let map = null, cv, g, name = "", list = [], left = [], near = null, far = false, view = FULL, glow = [], raf = 0, turn = 0;
 
   const base = () => (map = map || fetch("r/map.json").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).catch((e) => { map = null; throw e; }));
   let dots = [], fine = null; // fine은 다가갔을 때 쓰는 촘촘한 점(소수 셋째 자리)
@@ -51,7 +51,7 @@
   // 남은 곳이 화면에 차도록 다가간다. 바탕 점의 간격이 드러나지 않을 만큼만 다가간다
   function frame() {
     const p = left.map((i) => list[i][10]).filter((q) => q && q.length);
-    if (!p.length || left.length === list.length) return FULL;
+    if (far || !p.length || left.length === list.length) return FULL;
     const x = p.map((q) => q[0]), y = p.map((q) => q[1]);
     const mx = (Math.min(...x) + Math.max(...x)) / 2, my = (Math.min(...y) + Math.max(...y)) / 2;
     const s = Math.max(0.9, (Math.max(...x) - Math.min(...x)) * 1.5, (Math.max(...y) - Math.min(...y)) * 1.5);
@@ -98,14 +98,16 @@
     $("#place").hidden = !one;
     $("#undo").hidden = left.length === list.length;
     $("#askback").hidden = one && end !== "wrong" && end !== "one";
+    $("#head").hidden = $("#here").hidden = end === "traced";
     rest();
   }
-  const reset = () => { turn++; left = list.map((_, i) => i); near = null; $("#second").value = ""; $("#clues").innerHTML = ""; move(600); done(""); };
+  const reset = () => { turn++; far = false; $("#trace").hidden = true; left = list.map((_, i) => i); near = null; $("#second").value = ""; $("#clues").innerHTML = ""; move(600); done(""); };
 
   /* 두 번째 대답을 읽어 한 단계씩 좁힌다 */
   async function second(text, quiet) {
     const my = ++turn, c = root.Clue.read(text, [name, ...new Set(list.map((q) => q[1]))], (await base()).gu), r = root.Clue.narrow(list, c);
     if (my !== turn) return;
+    far = false; if (!quiet) $("#trace").hidden = true;
     left = list.map((_, i) => i); near = null; $("#clues").innerHTML = ""; $("#told").hidden = $("#place").hidden = true; $("#rest").innerHTML = "";
     if (!quiet) { move(300); seek(); await wait(500); }
     for (const s of r.steps) {
@@ -130,33 +132,75 @@
     done(m, r.end);
   }
 
+  /* AI가 참고한 페이지의 제목에 적힌 지역으로 좁힌다 */
+  let book = null;
+  const same = (n) => root.Match.key(n).replace(/의원$/, "");
+  const trace = async (n) => {
+    try { book = book || (await fetch("source.json").then((r) => (r.ok ? r.json() : Promise.reject()))); } catch { return null; }
+    const k = Object.keys(book).find((x) => same(x) === same(n));
+    return k ? book[k][0] : null;
+  };
+  const day = (w) => { const [y, m, d] = w.split("-"); return `${y}년 ${+m}월 ${+d}일`; };
+  function clue(e, mine) {
+    $("#trace").hidden = !e;
+    if (!e) return;
+    // 이용자가 넣은 이름이면 GenRank.com에 있는 답과 다른 곳일 수 있으므로 고르지 않고 알려만 준다
+    $("#tracehead").textContent = mine ? `AI가 ${e.region}에 있는 ${josa(name, "을", "를")} 말한 적이 있습니다` : "AI가 참고한 페이지에 지역이 적혀 있었습니다";
+    const word = e.region.split(" ").pop().replace(/[시군구]$/, ""), E = C.esc;
+    const t = E(e.title), i = t.indexOf(word);
+    $("#tracepage").innerHTML = `<a href="${E(e.url)}" rel="nofollow noopener">${i < 0 ? t : `${t.slice(0, i)}<em>${word}</em>${t.slice(i + word.length)}`}</a>`;
+    $("#tracelist").innerHTML = `<div><dt>AI가 받은 질문</dt><dd><a href="https://www.genrank.com/ko-kr/q/${encodeURIComponent(e.q)}">${E(e.text)}</a></dd></div><div><dt>답한 AI</dt><dd>${E(e.model)}, ${day(e.week)} 주</dd></div><div><dt>찾은 곳</dt><dd>${E(e.region)}에 있는 ${E(josa(name, "은", "는"))} 한 곳입니다.</dd></div>`;
+    $("#tracesaw").textContent = e.ok ? `이 페이지에 그 이름이 있는 것을 ${day(e.ok)}에 직접 열어 확인했습니다.` : "이 페이지에 그 이름이 있는지는 아직 확인하지 못했습니다. 눌러서 확인해 보세요.";
+    if (mine) $("#tracesaw").textContent += " 내가 추천받은 곳과 다른 곳일 수 있으니 AI에게 주소를 다시 물어보세요.";
+  }
+  async function follow(e) {
+    const my = turn, c = root.Clue.read(e.title, [], (await base()).gu), r = root.Clue.narrow(list, c);
+    if (r.end !== "one") return clue(null);
+    await wait(1900);
+    if (my !== turn) return;
+    left = r.left; far = true; move(1300);
+    $("#clues").innerHTML = `<li>${C.esc(e.region)} <b>1곳</b></li>`;
+    done("", "traced");
+  }
+
   // 자료를 받기 전에는 좁히는 단추를 누를 수 없다
   const ready = (on) => ["#right", "#false", "#here", "#narrow .go"].forEach((k) => ($(k).disabled = !on));
 
   /* 이름 하나를 연다. hint는 그 이름이 적힌 줄이다 */
-  async function open(n, hint) {
-    const my = ++turn;
+  async function open(n, hint, mine) {
+    const my = ++turn, late = setTimeout(() => ($("#slow").hidden = false), 4000);
     $("#finder").classList.remove("off"); $("#second").value = ""; ready(false);
     let f;
-    try { [f] = await Promise.all([C.find(n), base().then((m) => (dots = m.dots))]); } catch {
+    let way = null;
+    try { [f, , way] = await Promise.all([C.find(n), base().then((m) => (dots = m.dots)), trace(n)]); } catch {
+      clearTimeout(late); $("#slow").hidden = true; clue(null);
       if (my !== turn) return;
       $("#head").textContent = "정부 자료를 불러오지 못했습니다."; $("#told").hidden = false;
-      $("#told").innerHTML = '<button type="button" class="alt">다시 불러오기</button>'; $("#told").firstChild.onclick = () => open(n, hint);
+      $("#told").innerHTML = '<button type="button" class="alt">다시 불러오기</button>'; $("#told").firstChild.onclick = () => open(n, hint, mine);
       return;
     }
+    clearTimeout(late); $("#slow").hidden = true;
     if (my !== turn) return;
-    name = n.replace(/\s*\([^)]*\)/g, "").trim(); list = f.pool || f.hit; left = list.map((_, i) => i); near = null; glow = list.map(() => 0); view = FULL; ready(list.length > 1);
+    name = n.replace(/\s*\([^)]*\)/g, "").trim(); list = f.pool || f.hit;
+    if (list.length && new Set(list.map((r) => r[1])).size === 1) name = list[0][1]; // 본치과처럼 줄여 적어도 정부 자료의 이름으로 부른다
+    left = list.map((_, i) => i); near = null; glow = list.map(() => 0); view = FULL; far = false; ready(list.length > 1);
     $("#clues").innerHTML = "";
     if (!list.length) return done("");
     $("#head").innerHTML = list.length > 1 ? `전국에 <em>${list.length}곳</em>이 ${josa(C.esc(name), "이라는", "라는")} 이름을 씁니다` : `${josa(C.esc(name), "은", "는")} 전국에 한 곳입니다`;
     $("#ask2").textContent = `방금 추천한 ${josa(name, "은", "는")} 어디에 있는 곳인가요? 도로명 주소와 전화번호를 알려 주세요.`;
     move(900); done(""); setTimeout(zoom, 1200);
-    if (hint && list.length > 1) second(hint, true);
+    if (list.length < 2) way = null;
+    clue(way, mine);
+    if (hint && list.length > 1) {
+      await second(hint, true);
+      if (mine && my <= turn && left.length < list.length) clue(null); // 붙여 넣은 답에 지역이 있으면 그 지역만 보여 준다
+    }
+    if (way && !mine && my <= turn && left.length > 1) follow(way);
   }
   function setup() {
     cv = $("#map"); g = cv.getContext("2d");
     new ResizeObserver(() => { cv.width = 0; paint(); }).observe(cv);
-    $("#undo").onclick = reset;
+    $("#undo").onclick = () => { reset(); };
     $("#narrow").onsubmit = (e) => { e.preventDefault(); const t = $("#second").value.trim(); if (t) second(t); else { $("#told").hidden = false; $("#told").textContent = "AI가 다시 해 준 답을 먼저 붙여 넣으세요."; } };
     $("#copyask").onclick = async (e) => {
       try { await navigator.clipboard.writeText($("#ask2").textContent); e.target.textContent = "복사했습니다"; } catch { e.target.textContent = "길게 눌러 복사해 주세요"; }
