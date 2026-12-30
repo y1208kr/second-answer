@@ -36,8 +36,18 @@ const is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(wan
   is("통합 이름 그대로", [...C.read("전남광주통합특별시 북구 설죽로 1", [], V).sido].sort(), ["광주", "전남"]);
   is("요양원의 광주광역시", C.region(["l", "가", "", "광주광역시 북구", ""]).sido, "광주");
   is("띄어 쓴 도로명", C.roads("논현로 105길 48"), C.roads("논현로105길 48"));
+  is("번지 뒤의 0은 무시한다", C.roads("방동길 38-0, 강릉아산병원"), C.roads("방동길 38"));
   is("번길", C.roads("중앙로 12번길 3-4, 2층"), ["중앙로12번길 3-4"]);
   is("진료 시간은 주소가 아니다", C.roads("월요일부터 6일, 약 10분 거리로 5분"), []);
+  // 같은 도로명과 번호가 다른 시에도 있을 때, 말한 시가 다르면 맞다고 하지 않는다
+  const other = async (name) => { const l = await L(name); let k = 0, no = 0; for (const x of l) { const g = C.region(x); if (!g.si || !g.road) continue; const y = l.find((z) => C.region(z).si && C.region(z).si !== g.si); if (!y) continue; k++; const r = await run(name, `${name}은 ${C.region(y).si} ${g.road}에 있습니다.`); if (r.end === "exact" && r.at[0] === x) no++; } return [k > 0, no]; };
+  is("다른 시의 주소", await other("자연과한의원"), [true, 0]);
+  is("다른 시의 주소, 우리치과의원", await other("우리치과의원"), [true, 0]);
+  for (const s of ["간호사 상주, 영양 관리와 재활을 잘합니다.", "고령 환자도 편하게 진료합니다.", "해외 연수 경험이 많은 원장입니다.", "공주 대접을 받습니다."]) { const c = C.read(s, [], V); is(s, [...c.si, ...c.gu], []); }
+  is("상주시라고 적으면 지역이다", [...C.read("상주시에 있습니다.", [], V).si], ["상주시"]);
+  is("영양 치과", [...C.read("영양 치과 추천 5곳", [], V).si], ["영양군"]);
+  is("경기 광주", [[...C.read("경기 광주에 있습니다.", [], V).sido], [...C.read("경기 광주에 있습니다.", [], V).si]], [["경기"], ["광주시"]]);
+  { const r = await run("우리치과의원", "광주시에 있습니다."); is("광주시는 두 곳을 모두 남긴다", [r.at.some((x) => C.region(x).sido === "광주"), r.at.every((x) => C.region(x).sido === "광주" || C.region(x).si === "광주시")], [true, true]); }
   is("줄여 적은 지역", [...C.read("강남점입니다", [], V).gu], ["강남구"]);
   console.log(bad ? `${bad}개 틀림` : "문장 시험 통과");
   process.exit(bad || ok < n * 0.97 ? 1 : 0);

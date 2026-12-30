@@ -4,7 +4,9 @@
   const SHORT = [...new Set(Object.values(SIDO))];
   const NOT = "(?![가-힣]*(?:치과|안과|의원|병원|외과|내과|학과|대학|대입구|요양원))"; // 다른 병원 이름에 든 지역 이름은 단서가 아니다
   const roadRe = /((?:\d*[가-힣]+\d*[가-힣]*|\d{3})(?:대로|로|길)(?:\s?\d+(?:번가길|번길|길))?)\s?(?:지하\s?)?(\d+(?:-\d+)?)(?!\d|\s?(?:번길|번가길|길|년|월|일|층|호|분|시|명|개|곳|만|원|%))/g;
-  const roads = (s) => [...s.matchAll(roadRe)].map((m) => `${m[1].replace(/\s/g, "")} ${m[2]}`);
+  // 흔한 낱말과 글자가 같은 지역 이름은 바로 뒤에 병원이나 지역을 뜻하는 말이 올 때만 지역으로 읽는다
+  const WORDS = /^(상주|영양|고령|연수|수영|사상|장수|기장|공주|동작|인제|고성|보은|예산|영광|진도|유성|보성)$/;
+  const roads = (s) => [...s.matchAll(roadRe)].map((m) => `${m[1].replace(/\s/g, "")} ${m[2].replace(/-0$/, "")}`);
   const digits = (s) => s.replace(/\D/g, "");
   function region(r) {
     const w = r[3].split(" ");
@@ -23,15 +25,19 @@
   }
   function read(text, names, vocab) {
     const said = strip(text, names), joint = /전남\s?광주\s?(통합)?\s?(특별)?시|광주\s?전남\s?통합\s?(특별)?시/, t = said.replace(new RegExp(joint, "g"), " "), has = (re) => new RegExp(re).test(t);
-    const c = { sido: new Set(), si: new Set(), gu: new Set(), dong: new Set(), roads: roads(t), tels: [] };
+    const c = { sido: new Set(), si: new Set(), gu: new Set(), dong: new Set(), roads: roads(t), tels: [], gj: false };
     if (joint.test(said)) c.sido.add("광주").add("전남");
     for (const [f, s] of Object.entries(SIDO)) if (t.includes(f)) c.sido.add(s);
     for (const s of SHORT) if (has(`(?<![가-힣])${s}${s === "광주" ? "(?!시)" : s === "세종" ? "(?!대로|로)" : ""}${NOT}`)) c.sido.add(s);
     const put = (g) => (/구$/.test(g) ? c.gu : c.si).add(g);
     for (const g of vocab) if (has(`(?<![가-힣])${g}(?![가-힣]*(?:보건소|청))`)) put(g);
+    // "광주시"는 광주광역시를 부르는 말로도 쓰므로 경기도가 함께 적혀 있을 때만 경기도 광주시로 읽는다
+    if (/경기(도)?\s?광주(?!광역)/.test(t)) { c.sido.delete("광주"); c.si.add("광주시"); }
+    else if (c.si.has("광주시") && !c.sido.has("경기")) { c.si.delete("광주시"); c.gj = !c.sido.size; }
     // "강남점", "분당 쪽"처럼 줄여 적은 지역. 정식 이름이 하나도 없을 때만 본다
     if (!c.si.size && !c.gu.size) for (const g of vocab) {
       const s = g.slice(0, -1);
+      if (WORDS.test(s)) { if (has(`(?<![가-힣])${s}(?:점|역|지점|본점|\\s?(?:치과|안과|요양원|병원|의원|정형외과|한의원|지역|시내|근처)(?![가-힣]))`)) put(g); continue; }
       if (s.length > 1 && !SHORT.includes(s) && has(`(?<![가-힣])${s}(?:점|역|동|지점|본점|에|의|쪽|\\s|,|\\.|\\)|$)${NOT}`)) put(g);
     }
     for (const m of t.matchAll(/(?<![가-힣])([가-힣]{1,5}\d{0,2}(?:동|읍|면))(?=[\s,.)에의]|$)/g)) c.dong.add(m[1]);
@@ -50,8 +56,9 @@
       if (n.length < left.length) steps.push({ label, left: n });
       left = n;
     };
-    const hitRoad = list.map((_, i) => i).filter((i) => R[i].road && c.roads.includes(R[i].road) && (!c.sido.size || c.sido.has(R[i].sido)) && (!c.gu.size || !R[i].gu || c.gu.has(R[i].gu)));
+    const hitRoad = list.map((_, i) => i).filter((i) => R[i].road && c.roads.includes(R[i].road) && (!c.sido.size || c.sido.has(R[i].sido)) && (!c.si.size || !R[i].si || c.si.has(R[i].si)) && (!c.gu.size || !R[i].gu || c.gu.has(R[i].gu)));
     const hitTel = list.map((_, i) => i).filter((i) => R[i].tel && c.tels.includes(R[i].tel));
+    if (c.gj) step("광주시", (r) => r.sido === "광주" || r.si === "광주시");
     if (c.sido.size) step([...c.sido].join(", "), (r) => c.sido.has(r.sido));
     const inside = (r) => (r.si && r.gu ? (c.si.has(r.si) || !c.si.size) && (c.gu.has(r.gu) || !c.gu.size) : c.si.has(r.si) || c.gu.has(r.gu));
     if (c.si.size || c.gu.size) step([...c.si, ...c.gu].join(" "), inside);
@@ -69,7 +76,7 @@
     if (c.roads.length) return { ...out, end: "wrong", left };
     const d = left.filter((i) => c.dong.has(R[i].dong));
     if (d.length && d.length < left.length) { left = d; steps.push({ label: [...new Set(d.map((i) => R[i].dong))].join(", "), left }); }
-    if (!c.sido.size && !c.si.size && !c.gu.size && !d.length) return { ...out, end: "blind", left };
+    if (!c.gj && !c.sido.size && !c.si.size && !c.gu.size && !d.length) return { ...out, end: "blind", left };
     return { ...out, end: left.length === 1 ? "one" : "some", left };
   }
   const api = { read, narrow, region, roads, SHORT };

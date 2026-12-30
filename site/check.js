@@ -2,8 +2,11 @@
 ((root) => {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const base = document.currentScript.src.replace(/check\.js.*$/, "");
-  const cache = {};
-  const load = (i) => (cache[i] = cache[i] || fetch(`${base}r/${i}.json`, { signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined })
+  const cache = {}, files = {};
+  // 여러 화면이 함께 쓰는 자료. 8초 안에 받지 못하면 실패로 본다
+  const get = (f) => (files[f] = files[f] || fetch(base + f, { signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status))).catch((e) => { delete files[f]; throw e; }));
+  const load = (i) => (cache[i] = cache[i] || fetch(`${base}r/${i}.json`, { signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined })
     .then((r) => (r.status === 404 ? [] : r.ok ? r.json() : Promise.reject(r.status)))
     .catch((e) => { delete cache[i]; throw e; }));
   const find = (name) => root.Match.find(name, load);
@@ -21,7 +24,7 @@
     if (r[9].length) l.push(["주말과 야간 진료", r[9].join(", ")]);
     return l;
   }
-  const saved = () => { try { return JSON.parse(localStorage.getItem("saved") || "[]"); } catch { return []; } };
+  const saved = () => { try { const l = JSON.parse(localStorage.getItem("saved") || "[]"); return Array.isArray(l) ? l : []; } catch { return []; } };
   const store = (l) => { try { localStorage.setItem("saved", JSON.stringify(l)); return true; } catch { return false; } };
   function facts(r) {
     const on = saved().some((s) => id(s.r) === id(r)), t = tel(r);
@@ -52,7 +55,7 @@
       box.innerHTML = `<p class="state">${other ? `정부 자료에는 <b>${esc(f.hit[0][1])}</b>${/[가-힣]$/.test(f.hit[0][1]) && (f.hit[0][1].charCodeAt(f.hit[0][1].length - 1) - 0xac00) % 28 ? "으로" : "로"} 올라 있습니다.` : "정부 자료에 있는 곳입니다."}</p><div class="one"></div>`;
       show(box.querySelector(".one"), name, f.hit[0]);
     } else {
-      box.innerHTML = `<p class="state many">같은 이름이 전국에 <b>${f.pool.length}곳</b> 있습니다.</p><p><a class="which" href="${base}?n=${encodeURIComponent(name)}">AI가 말한 곳이 어디인지 찾기</a></p>`;
+      box.innerHTML = `<p class="state many">같은 이름이 전국에 <b>${f.pool.length}곳</b> 있습니다.</p><p><a class="which" href="${base}which/?n=${encodeURIComponent(name)}">AI가 말한 곳이 어디인지 찾기</a></p>`;
     }
     return f;
   }
@@ -77,5 +80,47 @@
     if (text.trim().length < 200) text.split(/[\n,]/).forEach(add);
     return out.slice(0, 15);
   }
-  root.Check = { fill, find, show, names, saved, store, toggle, esc, id, area, tel, lines, ym };
+  /* 저장한 곳 목록. 저장한 이름과 정부 자료의 이름을 같은 방식으로 줄여서 이번 주 답과 견준다 */
+  function mountSaved() {
+    const sec = document.querySelector("#saved"), list = document.querySelector("#savedlist"), key = (n) => root.Match.key(n).replace(/의원$/, "");
+    if (!sec) return;
+    const draw = async () => {
+      const l = saved();
+      sec.hidden = !l.length;
+      if (!l.length) return;
+      let idx = null;
+      try { idx = await get("names.json"); } catch { /* 아래에서 알린다 */ }
+      const now = (s) => { const k = [key(s.name), key(s.r[1])]; let a = 0; Object.values(idx.q).forEach(([, x]) => x.forEach((y) => { if (k.includes(key(y[0]))) a += y[1]; })); return a; };
+      const w = idx && idx.week.split("-");
+      list.innerHTML = l.map((s, i) => {
+        const n = idx ? now(s) : null, d = w && `${+w[1]}월 ${+w[2]}일 주`;
+        return `<li><div class="name">${esc(s.r[1])}</div><div class="reg"><p class="addr">${esc(s.r[3])}</p><dl>${lines(s.r).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}<div><dt>이번 주 AI의 답</dt><dd>${n === null ? "불러오지 못했습니다" : n ? `${d}에 나온 답 ${n}개가 이 이름을 말했습니다` : `${d}에 나온 답에는 이 이름이 없습니다`}</dd></div></dl><div class="acts">${tel(s.r) ? `<a class="call" href="tel:${tel(s.r).replace(/[^\d]/g, "")}">${esc(tel(s.r))} 전화하기</a>` : ""}<button type="button" class="alt" data-i="${i}">목록에서 빼기</button></div></div></li>`;
+      }).join("");
+    };
+    list.addEventListener("click", (e) => { const i = e.target.dataset.i; if (i !== undefined) { const l = saved(); l.splice(+i, 1); store(l); draw(); } });
+    document.querySelector("#share").addEventListener("click", async (e) => {
+      const t = saved().map((s) => `${s.r[1]}\n${s.r[3]}${tel(s.r) ? `\n${s.r[4]}` : ""}\n${lines(s.r).map(([k, v]) => `${k}: ${v}`).join("\n")}`).join("\n\n") + `\n\n출처 건강보험심사평가원, 국민건강보험공단 공공데이터\n${location.href.split("#")[0]}`;
+      const b = e.target;
+      try { await navigator.clipboard.writeText(t); b.textContent = "복사했습니다"; } catch { b.textContent = "복사하지 못했습니다"; }
+      setTimeout(() => (b.textContent = "가족에게 보낼 글로 복사하기"), 2500);
+    });
+    document.addEventListener("saved", draw);
+    draw();
+  }
+  // 이름이 적힌 곳부터 다음 이름이 나오기 전까지를 그 이름의 단서로 본다
+  function around(text, n, all) {
+    const re = (x) => new RegExp([...root.Match.key(x)].join("[^0-9A-Za-z가-힣]*"), "i"), m = re(n).exec(text);
+    if (!m) return all.length > 1 ? "" : text;
+    let from = text.lastIndexOf("\n", m.index) + 1, to = text.length;
+    for (const o of all) {
+      if (o === n) continue;
+      for (const k of text.matchAll(new RegExp(re(o).source, "gi"))) {
+        const end = k.index + k[0].length;
+        if (end <= m.index && end > from) { const cut = text.slice(end, m.index).search(/[,.;\n](?!.*[,.;\n])/s); from = cut < 0 ? m.index : end + cut + 1; }
+        if (k.index >= m.index + m[0].length && k.index < to) { const s = text.slice(m.index, k.index), cut = Math.max(s.lastIndexOf(","), s.lastIndexOf("\n"), s.lastIndexOf(";"), s.lastIndexOf(". ")); to = cut > m[0].length ? m.index + cut : k.index; }
+      }
+    }
+    return text.slice(from, to);
+  }
+  root.Check = { get, base, around, mountSaved, fill, find, show, names, saved, store, toggle, esc, id, area, tel, lines, ym };
 })(window);

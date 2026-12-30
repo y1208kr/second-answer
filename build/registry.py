@@ -94,7 +94,7 @@ def xy(x):
 for x in rd("hira/1"):
     i, name = x["암호화요양기호"], x["요양기관명"].strip()
     s = sorted(spec.get(i, []), key=lambda t: -t[1])
-    rec = ["h", name, x["종별코드명"], re.sub(r",?\s*\([^()]*\)\s*$", "", x["주소"]).strip(), x["전화번호"], x["개설일자"][:7],
+    rec = ["h", name, x["종별코드명"], re.sub(r"((?:로|길) ?\d+)-0(?=[, ]|$)", r"\1", re.sub(r",?\s*\([^()]*\)\s*$", "", x["주소"]).strip()), x["전화번호"], x["개설일자"][:7],
            int(x["총의사수"] or 0), s[:6], ok.get(i, []), hours.get(i, []), xy(x), x["읍면동"].strip()]
     count[name] += 1
     ks = aliases(name, x["종별코드명"])

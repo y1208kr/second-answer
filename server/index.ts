@@ -75,19 +75,27 @@ Deno.serve(async (req) => {
   if (!q) return send({ error: "아직 다루지 않는 질문입니다." }, 404);
 
   const now = currentWeek();
-  const { data: rows } = await db.from("sa_weeks").select("week,payload").eq("slug", slug)
+  const { data: rows, error: failed } = await db.from("sa_weeks").select("week,payload").eq("slug", slug)
     .gte("week", shift(now, WEEKS)).order("week", { ascending: false });
+  if (failed) return send({ error: "저장소를 읽지 못했습니다." }, 503, { "Retry-After": "60" });
   const have = new Map((rows ?? []).map((r) => [r.week as string, r.payload]));
 
+  // 주가 시작되고 사흘 동안은 답이 덜 모인 주를 다시 받는다
+  const young = Date.now() + 9 * 3600_000 - Date.parse(now + "T00:00:00Z") < 3 * 86400_000;
+  // deno-lint-ignore no-explicit-any
+  const partial = (p: any) => p.answers.length < Object.keys(p.models).length;
   let stale = false;
-  const wanted = Array.from({ length: WEEKS }, (_, i) => shift(now, i)).filter((w) => !have.has(w));
-  const recentlyTried = q.last_try && Date.now() - Date.parse(q.last_try) < RETRY_MS;
-  if (wanted.length && !recentlyTried) {
-    await db.from("sa_questions").update({ last_try: new Date().toISOString() }).eq("slug", slug);
+  const wanted = Array.from({ length: WEEKS }, (_, i) => shift(now, i)).filter((w) => !have.has(w) || (w === now && young && partial(have.get(w))));
+  const cut = new Date(Date.now() - RETRY_MS).toISOString();
+  // 조건을 건 갱신 한 번으로 차례를 잡아, 요청이 겹쳐도 한 시간에 한 번만 받아 온다
+  const { data: mine } = wanted.length
+    ? await db.from("sa_questions").update({ last_try: new Date().toISOString() }).eq("slug", slug).or(`last_try.is.null,last_try.lt.${cut}`).select("slug")
+    : { data: [] };
+  if (mine?.length) {
     for (const w of wanted) {
       try {
         const p = await fetchWeek(slug, w);
-        if (p) {
+        if (p && p.answers.length >= (have.get(w)?.answers.length ?? 0)) {
           have.set(w, p);
           await db.from("sa_weeks").upsert({ slug, week: w, payload: p });
         }

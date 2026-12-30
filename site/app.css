@@ -137,3 +137,55 @@ details{margin-top:14px}summary{cursor:pointer;padding:10px 0;font-weight:600}
 .models span+span{font-size:15px;color:var(--soft)}.models b{text-align:right}
 .week li:last-child,.same li:last-child,.qs li:last-child{border-bottom:0}
 #trace+.verdict+.talk #place{margin-top:0}
+
+/* 첫 화면: 사는 곳에서 본 AI의 답 */
+::selection{background:var(--seal);color:#fff}
+html{accent-color:var(--seal);caret-color:var(--seal);scrollbar-color:var(--soft) var(--paper)}
+::placeholder{color:var(--soft);opacity:1}
+.top nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+.tip:empty{display:none}
+.intro h1{text-wrap:wrap;font-size:clamp(28px,7.3vw,46px);margin-bottom:12px}
+.intro .lead{font-size:17px;margin-bottom:0}
+.where{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 10px;border:0;margin:18px 0 0;padding:0}
+.where legend{font-weight:600;padding:0;margin:0 0 6px}
+.where select{background-color:var(--sheet);font-weight:600}
+select:disabled{opacity:1;color:var(--ink)}
+.intro .alt{padding:0;min-height:44px;font-size:16px}
+.intro .verdict{font-size:clamp(25px,6.9vw,38px);line-height:1.38;margin:10px 0 8px;text-wrap:pretty}
+.nearbox{margin:14px -20px 0}
+.nearbox canvas{display:block;width:100%;height:min(118vw,62vh);min-height:340px}
+.nearbox figcaption{padding:0 20px;font-size:15px;color:var(--soft);display:flex;align-items:center;gap:7px}
+.k1{width:9px;height:9px;border-radius:50%;background:var(--seal)}.k2{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);margin-left:12px}
+.step{border-top:1px solid var(--ink);margin-top:28px;padding-top:28px}
+.step label{margin-top:16px}
+.step .quote{font-size:21px;line-height:1.55;margin:18px 0 4px}
+.line{background:none;border:1px solid var(--ink);color:var(--ink);padding:0 18px;font-weight:600}
+.line:hover{background:var(--ink);color:var(--paper)}
+.tip{color:var(--ink);margin:8px 0 0}
+.sum{font:700 clamp(23px,6.2vw,32px)/1.4 "Hahmlet",serif;letter-spacing:-.02em;margin:18px 0 12px;text-wrap:balance}.sum em{font-style:normal;color:var(--seal)}
+.result{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--ink)}
+.result>li{padding:18px 0 14px;border-bottom:1px solid var(--line)}
+.result .name{font-size:21px;margin-bottom:4px}
+.result p{margin:0 0 6px}.result .acts{margin:2px 0 0;font-size:16px}.result .acts a{display:inline-flex;align-items:center;min-height:44px}
+.result .addr{font-size:16px}.result .fine{font-size:15px}
+.result .who{display:none}
+.tag{font:600 15px/1 "IBM Plex Sans KR",sans-serif;letter-spacing:0;margin-left:10px;color:var(--soft);white-space:nowrap}
+.near .tag{color:var(--ink)}.wrong .tag{color:var(--seal)}
+.tel{font-weight:600}
+#nearmore{margin-top:18px}
+.two>div+div{margin-top:34px}
+@media(min-width:900px){
+#near{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:56px;align-items:start}
+#near>.intro,#near>.step{grid-column:1}#near>.nearbox{grid-column:2;grid-row:1/span 2;position:sticky;top:0;margin:-24px 0 0}
+.nearbox canvas{height:min(720px,90vh)}.nearbox figcaption{padding:0}
+.two{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}.two>div+div{margin-top:0}
+main>section>p,main>section>.result{max-width:46em}
+.intro .lead{font-size:18px}}
+@media(max-width:899px){.mapbox canvas{height:min(76vw,40vh);min-height:260px}section{padding-top:32px}section+section{margin-top:24px}}
+@media(max-width:359px){.num b{font-size:48px}}
+#out:not(:has(#found>li)):not(:has(#also>*)){display:none}
+#answer{field-sizing:content;max-height:260px}
+.week p a{display:inline-block;padding:6px 0}
+#copyask{margin-bottom:4px}
+
+#result>li:last-child{border-bottom:0}

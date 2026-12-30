@@ -14,13 +14,14 @@ const seen = (l, n, u) => l.some(([x, y]) => x === bare(n) && u.includes(y));
 const label = (c) => [...c.sido, ...c.si, ...c.gu].join(" ");
 (async () => {
   const cats = JSON.parse(fs.readFileSync(`${D}/questions.json`)).categories.filter((c) => c.key.startsWith("services-health") || c.key === "services-care-senior");
-  const pool = {}, out = { answers: 0, cited: 0, local: 0, missed: 0, asked: 0, byModel: {}, log: [], names: {} };
+  const titled = new Set(), pool = {}, out = { answers: 0, cited: 0, local: 0, missed: 0, asked: 0, byModel: {}, blind: [], log: [], names: {} };
   for (const c of cats) for (const s of c.questions) {
     const f = `${D}/weeks/${s}.json`; if (!fs.existsSync(f)) continue;
     for (const w of JSON.parse(fs.readFileSync(f)).weeks) { const c0 = C.read(w.text, [], GU); if (c0.sido.size || c0.si.size || c0.gu.size) out.asked++; for (const a of w.answers) {
       const model = w.models[a.m], b = (out.byModel[model] ??= [0, 0]);
       out.answers++; b[0]++;
       if (a.c.length) out.cited++;
+      if (a.c.some(([, t]) => /[가-힣]/.test(t))) titled.add(model);
       const pages = a.c.map(([u, t]) => [t, u, where(t)]).filter((x) => x[2]);
       if (!pages.length) continue;
       out.local++; b[1]++;
@@ -40,8 +41,10 @@ const label = (c) => [...c.sido, ...c.si, ...c.gu].join(" ");
       out.log.push({ week: w.week, q: s, text: w.text, model, pages: pages.map((p) => [p[0], p[1], label(p[2])]), found });
     } }
   }
+  // 참고한 페이지의 제목이 하나도 없는 AI는 이 방법으로 셀 수 없으므로 뺀다
+  for (const m of Object.keys(out.byModel)) if (!titled.has(m)) { out.blind.push(m); out.answers -= out.byModel[m][0]; delete out.byModel[m]; }
   out.log.sort((a, b) => (a.week < b.week ? 1 : a.week > b.week ? -1 : 0));
   fs.writeFileSync(OUT, JSON.stringify(out, null, 0));
-  console.log({ answers: out.answers, cited: out.cited, local: out.local, byModel: out.byModel, names: Object.keys(out.names).length, missed: out.missed, 지역을_물은_질문: out.asked, latest: Object.entries(out.names).flatMap(([n, l]) => l.map((e) => [e.week, n, e.n, e.region, e.ok])).sort().reverse() });
+  console.log({ answers: out.answers, cited: out.cited, local: out.local, byModel: out.byModel, blind: out.blind, names: Object.keys(out.names).length, missed: out.missed, 지역을_물은_질문: out.asked, latest: Object.entries(out.names).flatMap(([n, l]) => l.map((e) => [e.week, n, e.n, e.region, e.ok])).sort().reverse() });
   if (process.env.SHOW) { for (const [n, l] of Object.entries(out.names)) for (const e of l) console.log(n, e.n, e.week, e.model, "|", e.text, "|", e.title.slice(0, 50), "|", e.region, "|", e.addr); console.log(out.log.slice(0, 60).map((l) => l.pages.map((p) => p[2] + " <- " + p[0].slice(0, 60)).join(" ;; ")).join("\n")); }
 })();

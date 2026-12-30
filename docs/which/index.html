@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI가 추천한 본치과의원, 39곳 중 어디일까요? | 두 번째 대답</title>
+<meta name="description" content="AI가 병원 이름만 알려 줬다면 어느 곳인지 찾아보세요. 같은 이름을 쓰는 곳을 지도에 모두 보여 주고, AI가 참고한 페이지와 두 번째 대답으로 한 곳을 찾아 줍니다.">
+<link rel="canonical" href="https://y1208kr.github.io/second-answer/which/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="두 번째 대답">
+<meta property="og:title" content="AI가 추천한 본치과의원, 39곳 중 어디일까요? | 두 번째 대답">
+<meta property="og:description" content="AI가 병원 이름만 알려 줬다면 어느 곳인지 찾아보세요. 같은 이름을 쓰는 곳을 지도에 모두 보여 주고, AI가 참고한 페이지와 두 번째 대답으로 한 곳을 찾아 줍니다.">
+<meta property="og:url" content="https://y1208kr.github.io/second-answer/which/">
+<meta property="og:image" content="https://y1208kr.github.io/second-answer/og/which.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e8ede8">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../app.css?v=858a9ab4">
+
+</head>
+<body>
+<header class="w wide top"><a class="brand" href="../">두 번째 대답</a><nav><a href="../which/">같은 이름</a><a href="../findings/">통계</a><a href="../about/">방법</a></nav></header>
+<main class="w wide">
+<div id="finder"><div class="first"><h1>AI가 추천한 본치과의원, 39곳 중 어디일까요?</h1>
+<p class="lead">같은 이름이 전국에 39곳 있어서 이름만으로는 알 수 없습니다. AI가 답할 때 참고한 페이지를 따라가면 어느 지역에 있는 곳인지 찾을 수 있습니다.</p>
+<form id="start"><label for="answer">내가 추천받은 병원이나 요양원 찾기</label><textarea id="answer" name="answer" autocomplete="off" rows="1" placeholder="이름이나 AI의 답을 붙여 넣으세요"></textarea>
+<p class="tip" id="tip" role="status"></p><div class="acts"><button class="go">어느 곳인지 찾기</button><button type="button" class="alt" id="sample">AI의 실제 답으로 해 보기</button></div></form>
+<div id="sampletext" hidden>우리들병원
+고도일병원
+분당척병원
+서울척병원
+서울대학교병원
+분당서울대학교병원
+세브란스
+삼성서울병원
+서울아산병원</div></div>
+<div class="mapbox"><canvas id="map" role="img" aria-label="같은 이름을 쓰는 곳의 위치를 표시한 지도"></canvas><p class="num"><b id="num">39</b>곳</p><ol id="clues" aria-live="polite"></ol></div>
+<p class="fine" id="slow" role="status" hidden>정부 자료를 불러오는 데 시간이 걸리고 있습니다. 잠시만 기다려 주세요.</p>
+<div id="trace"><h2 id="tracehead">AI가 참고한 페이지에 지역이 적혀 있었습니다</h2>
+<p class="page" id="tracepage"><a href="https://dentstat.com/best/region/gangweon/gangreungsi/wisdom-tooth" rel="nofollow noopener">강릉 사랑니 발치 치과 추천 5곳 (2026)</a></p>
+<dl id="tracelist"><div><dt>AI가 받은 질문</dt><dd><a href="https://www.genrank.com/ko-kr/q/health-dental-best-wisdom-tooth">사랑니 발치 잘하는 치과 추천해 줘</a></dd></div><div><dt>답한 AI</dt><dd>Claude Haiku 5.5, 2026년 12월 27일 주</dd></div><div><dt>찾은 곳</dt><dd>강릉시에 있는 본치과의원은 한 곳입니다. 강원특별자치도 강릉시 입암로 157, 2층</dd></div></dl>
+<p class="fine" id="tracesaw">이 페이지에 그 이름이 있는 것을 2026년 12월 30일에 직접 열어 확인했습니다.</p></div>
+<p class="verdict" id="say" role="status"></p>
+<div class="talk"><h2 id="head">전국에 <em>39곳</em>이 본치과의원이라는 이름을 씁니다</h2>
+<p class="told" id="told" role="status" hidden></p><div class="reg" id="place" hidden></div>
+<div id="rest"></div><div class="acts"><button type="button" class="alt" id="here">지금 있는 곳에서 가까운 순서로 보기</button><button type="button" class="alt" id="undo" hidden>이곳이 아니라면 다시 찾기</button></div>
+<div id="askback"><h3>AI에게 이렇게 한 번 더 물어보세요</h3><p class="quote" id="ask2">방금 추천한 본치과의원은 어디에 있는 곳인가요? 도로명 주소와 전화번호를 알려 주세요.</p><button type="button" class="alt" id="copyask">문장 복사하기</button>
+<form id="narrow"><label for="second">AI가 다시 해 준 답이나 참고한 페이지의 제목을 붙여 넣으세요</label><textarea id="second" name="second" autocomplete="off" rows="3" placeholder="주소나 전화번호, 지역 이름이 들어 있으면 됩니다."></textarea><div class="acts"><button class="go">추천한 곳 찾기</button></div></form>
+<p class="fine">아직 받은 답이 없다면 이 앱이 지어낸 답으로 먼저 해 보세요. <button type="button" class="alt" id="right">주소가 맞는 답</button> <button type="button" class="alt" id="false">주소가 틀린 답</button></p></div>
+</div>
+<div class="tries" id="tries"><span class="fine">이번 주에 AI가 말한 이름으로 해 보기</span><button type="button" data-n="본치과의원" aria-pressed="true">본치과의원</button><button type="button" data-n="늘푸른요양원" aria-pressed="false">늘푸른요양원</button><button type="button" data-n="미소요양원" aria-pressed="false">미소요양원</button><button type="button" data-n="미르치과병원" aria-pressed="false">미르치과병원</button><button type="button" data-n="영동치과의원" aria-pressed="false">영동치과의원</button></div></div>
+<noscript><p class="warn">다른 이름을 찾으려면 브라우저에서 자바스크립트를 켜야 합니다. <a href="../findings/">같은 이름이 많은 곳</a>은 자바스크립트 없이도 볼 수 있습니다.</p></noscript>
+<div id="out"><ul class="places" id="found"></ul><div id="also"></div></div>
+<section><h2>이번 주에 어느 곳인지 찾은 이름</h2><p>2026년 12월 27일 주에 AI가 말한 이름 가운데, 참고한 페이지의 제목에 적힌 지역으로 한 곳을 찾은 이름은 9개입니다. 페이지를 직접 열어 이름을 확인한 것은 8개입니다. 매주 월요일에 새로 나온 답으로 바뀝니다.</p><ul class="week"><li><a class="name" href="./?t=%EB%B3%B8%EC%B9%98%EA%B3%BC%EC%9D%98%EC%9B%90">본치과의원</a><b>39곳 중 강릉시</b><p>질문 <a href="https://www.genrank.com/ko-kr/q/health-dental-best-wisdom-tooth">사랑니 발치 잘하는 치과 추천해 줘</a><br>Claude Haiku 5.5의 답, 2026년 12월 27일 주<br>참고한 페이지 <a href="https://dentstat.com/best/region/gangweon/gangreungsi/wisdom-tooth" rel="nofollow noopener">강릉 사랑니 발치 치과 추천 5곳 (2026)</a></p></li><li><a class="name" href="./?t=%EB%8A%98%ED%91%B8%EB%A5%B8%EC%9A%94%EC%96%91%EC%9B%90">늘푸른요양원</a><b>16곳 중 평택시</b><p>질문 <a href="https://www.genrank.com/ko-kr/q/care-senior-best-dementia">치매 전문 요양원 추천해 줘</a><br>Claude Haiku 5.5의 답, 2026년 12월 27일 주<br>참고한 페이지 <a href="https://yoyang24.co.kr/%ED%8F%89%ED%83%9D%EC%8B%9C-%EC%9A%94%EC%96%91%EC%9B%90-%EC%B6%94%EC%B2%9C-ltc/" rel="nofollow noopener">평택시 요양원 추천</a></p></li><li><a class="name" href="./?t=%EB%AF%B8%EC%86%8C%EC%9A%94%EC%96%91%EC%9B%90">미소요양원</a><b>7곳 중 평택시</b><p>질문 <a href="https://www.genrank.com/ko-kr/q/care-senior-best-dementia">치매 전문 요양원 추천해 줘</a><br>Claude Haiku 5.5의 답, 2026년 12월 27일 주<br>참고한 페이지 <a href="https://yoyang24.co.kr/%ED%8F%89%ED%83%9D%EC%8B%9C-%EC%9A%94%EC%96%91%EC%9B%90-%EC%B6%94%EC%B2%9C-ltc/" rel="nofollow noopener">평택시 요양원 추천</a></p></li></ul><details><summary>나머지 이름 6개 더 보기</summary><ul class="week"><li><a class="name" href="./?t=%EB%AF%B8%EB%A5%B4%EC%B9%98%EA%B3%BC%EB%B3%91%EC%9B%90">미르치과병원</a><b>6곳 중 대구 중구</b><p>질문 <a href="https://www.genrank.com/ko-kr/q/health-orthodontics-best-general-4">돌출입 교정 잘하는 치과병원 추천해 줘</a><br>Claude Haiku 5.5의 답, 2026년 12월 27일 주<br>참고한 페이지 <a href="https://dentstat.com/best/region/daegu/daegujunggu/protrusion" rel="nofollow noopener">대구 중구 돌출입교정 치과 추천 5곳</a></p></li><li><a class="name" href="./?t=%EC%98%81%EB%8F%99%EC%B9%98%EA%B3%BC%EC%9D%98%EC%9B%90">영동치과의원</a><b>4곳 중 강릉시</b><p>질문 <a href="https://www.genrank.com/ko-kr/q/health-dental-best-wisdom-tooth">사랑니 발치 잘하는 치과 추천해 줘</a><br>Claude Haiku 5.5의 답, 2026년 12월 27일 주<br>참고한 페이지 <a href="https://dentstat.com/best/region/gangweon/gangreungsi/wisdom-tooth" rel="nofollow noopener">강릉 사랑니 발치 치과 추천 5곳 (2026)</a></p></li><li><a class="name" href="./?t=%EC%95%84%EC%9D%B4%EC%83%98%EC%B9%98%EA%B3%BC">아이샘치과</a><b>2곳 중 대구 북구</b><p>질문 <a href="https://www.genrank.com/ko-kr/q/health-dental-best-pediatric-dentistry">어린이 치과 잘 보기로 유명한 곳 추천해 줘</a><br>Claude Haiku 5.5의 답, 2026년 12월 27일 주<br>참고한 페이지 <a href="https://selhaz.com/%EB%8C%80%EA%B5%AC-%EB%B6%81%EA%B5%AC-%EC%96%B4%EB%A6%B0%EC%9D%B4%EC%B9%98%EA%B3%BC/" rel="nofollow noopener">대구 북구 어린이치과 잘하는 곳 BEST 5 추천 ｜소아치과, 키즈치과, 수면치료, 웃음가스, 영유아구강검진, 충치치료, 후기 총정리 - 아고다 할인코드</a></p></li><li><a class="name" href="./?t=%EC%84%9C%EC%9A%B8%EC%A0%95%ED%98%95%EC%99%B8%EA%B3%BC%EC%9D%98%EC%9B%90">서울정형외과의원</a><b>45곳 중 서대문구</b><p>질문 <a href="https://www.genrank.com/ko-kr/q/health-spine-best-general-2">목디스크 치료 잘하는 정형외과 추천해 줘</a><br>Claude Haiku 5.5의 답, 2026년 12월 27일 주<br>참고한 페이지 <a href="https://www.painmap.kr/rec-seodaemun-neck-disc-top5" rel="nofollow noopener">서대문구 목디스크 도수치료 정형외과 추천 TOP5: 전문의, 진료시간, 도수치료 가격 (2026)</a></p></li><li><a class="name" href="./?t=%EB%82%98%EB%88%94%EC%A0%95%EC%8B%A0%EA%B1%B4%EA%B0%95%EC%9D%98%ED%95%99%EA%B3%BC%EC%9D%98%EC%9B%90">나눔정신건강의학과의원</a><b>8곳 중 관악구</b><p>질문 <a href="https://www.genrank.com/ko-kr/q/health-mental-best-depression-anxiety-3">우울증 치료 잘하는 정신건강의학과 추천해 줘</a><br>Claude Haiku 5.5의 답, 2026년 12월 27일 주<br>참고한 페이지 <a href="https://hospitalk.net/%EA%B4%80%EC%95%85%EA%B5%AC-%EC%9A%B0%EC%9A%B8%EC%A6%9D-%EC%B9%98%EB%A3%8C-%EC%9E%98%ED%95%98%EB%8A%94-%EC%B6%94%EC%B2%9C%EB%B3%91%EC%9B%90%ED%8F%89%EA%B0%80%EC%9D%B8%EC%A6%9D/" rel="nofollow noopener">관악구 우울증 치료 잘하는 추천병원(평가인증) - 하스피톡</a></p></li><li><a class="name" href="./?t=%EC%9D%B4%EC%A6%88%EC%B9%98%EA%B3%BC%EC%9D%98%EC%9B%90">이즈치과의원</a><b>7곳 중 화성시</b><p>질문 <a href="https://www.genrank.com/ko-kr/q/health-orthodontics-best-general">치아교정으로 유명한 치과 브랜드 추천해 줘</a><br>Claude Haiku 5.5의 답, 2026년 12월 27일 주<br>참고한 페이지 <a href="https://www.medicalguide.co.kr/ko/dental/hwaseong-orthodontics" rel="nofollow noopener">화성 치아교정 치과 5곳 완벽 분석 - 3,150건 리뷰 기반 2026 추천</a><br>이 페이지에 그 이름이 있는지는 아직 확인하지 못했습니다.</p></li></ul></details></section>
+<section><h2>의료기관 79,899곳 중 30,275곳은 이름이 같은 곳이 또 있습니다</h2><p>글자까지 똑같은 이름만 세어도 전국 의료기관의 38%입니다. AI가 4주 동안 말한 병원과 요양원 이름도 정부 자료와 바로 맞은 760개 가운데 151개가 두 곳 이상이었습니다.</p><ul class="same"><li><a class="name" href="https://y1208kr.github.io/second-answer/which/?n=%EC%9A%B0%EB%A6%AC%EC%B9%98%EA%B3%BC%EC%9D%98%EC%9B%90">우리치과의원</a><b>72곳</b></li><li><a class="name" href="https://y1208kr.github.io/second-answer/which/?n=%EC%9D%B4%EC%82%AC%EB%9E%91%EC%B9%98%EA%B3%BC%EC%9D%98%EC%9B%90">이사랑치과의원</a><b>64곳</b></li><li><a class="name" href="https://y1208kr.github.io/second-answer/which/?n=%EC%9C%A0%EB%94%94%EC%B9%98%EA%B3%BC">유디치과</a><b>52곳</b></li><li><a class="name" href="https://y1208kr.github.io/second-answer/which/?n=%EC%8A%A4%EB%A7%88%EC%9D%BC%EC%B9%98%EA%B3%BC%EC%9D%98%EC%9B%90">스마일치과의원</a><b>49곳</b></li><li><a class="name" href="https://y1208kr.github.io/second-answer/which/?n=%EC%84%9C%EC%9A%B8%EC%A0%95%ED%98%95%EC%99%B8%EA%B3%BC%EC%9D%98%EC%9B%90">서울정형외과의원</a><b>45곳</b></li></ul><p style="margin-top:14px"><a href="../findings/">같은 이름이 많은 곳 더 보기</a></p></section>
+<section><h2>좋은 병원인지는 판정하지 않습니다</h2><p>이 화면은 AI가 말한 곳이 어디인지 찾아 주고, AI가 말한 주소와 전화번호를 정부 자료와 비교해 줍니다. 적은 글과 지금 있는 위치는 서버로 보내지 않습니다.</p>
+<p class="fine">지도의 작은 점은 모두 실제 의료기관의 위치입니다. 요양원은 자료에 시군구까지만 적혀 있어서 그 지역 가운데에 표시했습니다.</p></section>
+</main>
+<footer class="w"><div class="src">출처 <a href="https://www.genrank.com/ko-kr">GenRank.com</a><br>AI의 답은 GenRank.com API로 받아 매주 새로 고칩니다.<br>병원과 요양원 정보의 출처는 <a href="https://www.data.go.kr/data/15051059/fileData.do">건강보험심사평가원_전국 병의원 및 약국 현황</a>(2026년 9월)과 <a href="https://www.data.go.kr/data/15104801/fileData.do">국민건강보험공단_장기요양기관 평가 결과</a>(2026년 6월)입니다.<br>자주 나왔다고 더 좋은 곳은 아닙니다. 어떤 업체와도 관계없이 만든 비영리 사이트입니다.</div></footer>
+<script src="../match.js?v=858a9ab4" defer></script><script src="../check.js?v=858a9ab4" defer></script><script src="../clue.js?v=858a9ab4" defer></script><script src="../finder.js?v=858a9ab4" defer></script><script src="../app.js?v=858a9ab4" defer></script>
+</body>
+</html>

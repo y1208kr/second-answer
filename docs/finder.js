@@ -7,10 +7,10 @@
   const josa = (s, a, b) => { const c = s.charCodeAt(s.length - 1) - 0xac00; return c >= 0 && c < 11172 ? s + (c % 28 ? a : b) : `${s}${b}`; };
   let map = null, cv, g, name = "", list = [], left = [], near = null, far = false, view = FULL, glow = [], raf = 0, turn = 0;
 
-  const base = () => (map = map || fetch("r/map.json").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).catch((e) => { map = null; throw e; }));
+  const base = () => (map = map || C.get("r/map.json").catch((e) => { map = null; throw e; }));
   let dots = [], fine = null; // fine은 다가갔을 때 쓰는 촘촘한 점(소수 셋째 자리)
   const seek = () => $(innerWidth < 900 ? ".mapbox" : "#head").scrollIntoView({ block: innerWidth < 900 ? "start" : "nearest" });
-  const zoom = () => { if (fine === null) { fine = 0; fetch("r/dots.bin").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => { fine = new Uint16Array(b); paint(); }).catch(() => (fine = null)); } };
+  const zoom = () => { if (fine === null) { fine = 0; fetch(`${C.base}r/dots.bin`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => { fine = new Uint16Array(b); paint(); }).catch(() => (fine = null)); } };
 
   /* 지도: 바탕의 작은 점도 전국 의료기관의 실제 위치다 */
   function place(v) {
@@ -88,7 +88,7 @@
       const l = left.slice().sort((a, b) => km(list[a]) - km(list[b])).slice(0, near ? 6 : 8);
       box.innerHTML = `<p class="fine">${near ? "지금 있는 곳에서 가까운 순서입니다. 직선거리로 쟀습니다." : "남은 곳입니다. 맞는 주소를 고르세요."}</p><ul class="pick">${l.map((i) => `<li><button type="button" data-l="${i}">${C.esc(list[i][3])}${near && km(list[i]) < 1e8 ? ` <b>${km(list[i]).toFixed(1)}km</b>` : ""}</button></li>`).join("")}</ul>`;
     }
-    box.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => { left = b.dataset.l.split(",").map(Number); near = null; move(); done("", left.length === 1 ? "picked" : ""); }));
+    box.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => { turn++; $("#trace").hidden = true; seek(); left = b.dataset.l.split(",").map(Number); near = null; move(); done("", left.length === 1 ? "picked" : ""); }));
   }
   function done(msg, end) {
     $("#told").innerHTML = msg; $("#told").hidden = !msg;
@@ -98,6 +98,12 @@
     $("#place").hidden = !one;
     $("#undo").hidden = left.length === list.length;
     $("#askback").hidden = one && end !== "wrong" && end !== "one";
+    const n = C.esc(name), city = one ? root.Clue.region(list[left[0]]) : null, at = city && C.esc([city.si || city.sido, city.gu].filter(Boolean).join(" "));
+    // 가장 큰 글자는 언제나 지금 알게 된 것을 말한다
+    if (list.length > 1) $("#head").innerHTML = end === "exact" ? `AI가 말한 ${josa(n, "은", "는")} <em>${at}</em>에 있습니다`
+      : end === "wrong" ? `AI가 말한 주소에는 ${josa(n, "이", "가")} <em>없습니다</em>` : end === "away" ? `AI가 말한 지역에는 ${josa(n, "이", "가")} <em>없습니다</em>`
+      : one ? `<em>${at}</em>에 있는 ${n}입니다` : left.length < list.length ? `${n} <em>${left.length}곳</em>이 남았습니다`
+      : `전국에 <em>${list.length}곳</em>이 ${josa(n, "이라는", "라는")} 이름을 씁니다`;
     $("#head").hidden = $("#here").hidden = end === "traced";
     rest();
   }
@@ -105,7 +111,7 @@
 
   /* 두 번째 대답을 읽어 한 단계씩 좁힌다 */
   async function second(text, quiet) {
-    const my = ++turn, c = root.Clue.read(text, [name, ...new Set(list.map((q) => q[1]))], (await base()).gu), r = root.Clue.narrow(list, c);
+    const my = ++turn, c = root.Clue.read(text, [name, ...new Set(list.map((q) => q[1]))].slice(list.length ? 1 : 0), (await base()).gu), r = root.Clue.narrow(list, c);
     if (my !== turn) return;
     far = false; if (!quiet) $("#trace").hidden = true;
     left = list.map((_, i) => i); near = null; $("#clues").innerHTML = ""; $("#told").hidden = $("#place").hidden = true; $("#rest").innerHTML = "";
@@ -136,7 +142,7 @@
   let book = null;
   const same = (n) => root.Match.key(n).replace(/의원$/, "");
   const trace = async (n) => {
-    try { book = book || (await fetch("source.json").then((r) => (r.ok ? r.json() : Promise.reject()))); } catch { return null; }
+    try { book = book || (await C.get("source.json")); } catch { return null; }
     const k = Object.keys(book).find((x) => same(x) === same(n));
     return k ? book[k][0] : null;
   };
@@ -147,6 +153,7 @@
     // 이용자가 넣은 이름이면 GenRank.com에 있는 답과 다른 곳일 수 있으므로 고르지 않고 알려만 준다
     $("#tracehead").textContent = mine ? `AI가 ${e.region}에 있는 ${josa(name, "을", "를")} 말한 적이 있습니다` : "AI가 참고한 페이지에 지역이 적혀 있었습니다";
     const word = e.region.split(" ").pop().replace(/[시군구]$/, ""), E = C.esc;
+    if (!/^https?:/.test(e.url)) e = { ...e, url: "#" };
     const t = E(e.title), i = t.indexOf(word);
     $("#tracepage").innerHTML = `<a href="${E(e.url)}" rel="nofollow noopener">${i < 0 ? t : `${t.slice(0, i)}<em>${word}</em>${t.slice(i + word.length)}`}</a>`;
     $("#tracelist").innerHTML = `<div><dt>AI가 받은 질문</dt><dd><a href="https://www.genrank.com/ko-kr/q/${encodeURIComponent(e.q)}">${E(e.text)}</a></dd></div><div><dt>답한 AI</dt><dd>${E(e.model)}, ${day(e.week)} 주</dd></div><div><dt>찾은 곳</dt><dd>${E(e.region)}에 있는 ${E(josa(name, "은", "는"))} 한 곳입니다.</dd></div>`;
@@ -175,8 +182,8 @@
     try { [f, , way] = await Promise.all([C.find(n), base().then((m) => (dots = m.dots)), trace(n)]); } catch {
       clearTimeout(late); $("#slow").hidden = true; clue(null);
       if (my !== turn) return;
-      $("#head").textContent = "정부 자료를 불러오지 못했습니다."; $("#told").hidden = false;
-      $("#told").innerHTML = '<button type="button" class="alt">다시 불러오기</button>'; $("#told").firstChild.onclick = () => open(n, hint, mine);
+      $("#head").textContent = "정부 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요."; $("#told").hidden = false; $("#askback").hidden = true;
+      $("#told").innerHTML = '<button type="button" class="go">다시 불러오기</button>'; $("#told").firstChild.onclick = () => open(n, hint, mine);
       return;
     }
     clearTimeout(late); $("#slow").hidden = true;
@@ -185,8 +192,12 @@
     if (list.length && new Set(list.map((r) => r[1])).size === 1) name = list[0][1]; // 본치과처럼 줄여 적어도 정부 자료의 이름으로 부른다
     left = list.map((_, i) => i); near = null; glow = list.map(() => 0); view = FULL; far = false; ready(list.length > 1);
     $("#clues").innerHTML = "";
-    if (!list.length) return done("");
-    $("#head").innerHTML = list.length > 1 ? `전국에 <em>${list.length}곳</em>이 ${josa(C.esc(name), "이라는", "라는")} 이름을 씁니다` : `${josa(C.esc(name), "은", "는")} 전국에 한 곳입니다`;
+    if (!list.length) {
+      clue(null); $("#num").textContent = "0"; paint(); done("");
+      $("#head").innerHTML = `${josa(C.esc(name), "은", "는")} 정부 자료에서 찾지 못했습니다`; $("#askback").hidden = $("#here").hidden = true;
+      return;
+    }
+    if (list.length < 2) $("#head").innerHTML = `${josa(C.esc(name), "은", "는")} 전국에 한 곳입니다`;
     $("#ask2").textContent = `방금 추천한 ${josa(name, "은", "는")} 어디에 있는 곳인가요? 도로명 주소와 전화번호를 알려 주세요.`;
     move(900); done(""); setTimeout(zoom, 1200);
     if (list.length < 2) way = null;
